@@ -5,12 +5,12 @@ rules:
 - rule: Avvia il gioco con /start di Telegram
   steps:
   - intent: start
-  - action: utter_action_inizia_gioco
+  - action: action_inizia_gioco
 
 - rule: Inizia il gioco quando l'utente saluta
   steps:
   - intent: saluta
-  - action: utter_action_inizia_gioco
+  - action: action_inizia_gioco
 
 - rule: Mostra l'aiuto
   steps:

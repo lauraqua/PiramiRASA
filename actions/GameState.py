@@ -1,7 +1,8 @@
 from __future__ import annotations
 import json
-from .strings import StrEnum
+from .strings import StrEnum, RoomStrings, EnumMsg
 from .Entities import Entity, Chiave, Cassa, Mattone, Porta, Biglietto
+from .Room import Room, StanzaVuota, StanzaLeve
 
 class GameState:
     def __init__(self, dictionary = {}):
@@ -16,16 +17,31 @@ class GameState:
             StrEnum.biglietto: Biglietto()
         }
 
+        self.rooms: dict[str, Room] = {
+            RoomStrings.stanza_vuota: StanzaVuota(),
+            RoomStrings.stanza_leve: StanzaLeve(),
+        }
+
         for k, v in dictionary.items():
             if k == "entities":
                 for name, saved in v.items():
                     if name in self.entities:
-                        self.entities[name].__dict__.update(saved)
+                        for k, v in saved.items():
+                            setattr(self.entities[name], k, v)
+
+            if k == "rooms":
+                for name, saved in v.items():
+                    if name in self.rooms:
+                        for k, v in saved.items():
+                            setattr(self.rooms[name], k, v)
             else:
                 setattr(self, k, v)
 
     def toJSON(self):
         return json.dumps(self, default=lambda o: o.__dict__)
+
+    def isGameStarted(self):
+        return self.player_position != ""
 
     @property
     def inventory(self):
@@ -33,8 +49,7 @@ class GameState:
 
     def get_description(self, item: str|None):
         if item == None:
-            # "Descrizione basata su posizione, stato, ecc"
-            return str(self.inventory)
+            return self.rooms[self.player_position].describe(self) + "\n" + str(self.inventory)
 
         if item not in self.entities: 
             return "Sicuro di aver scritto correttamente l'oggetto da prendere?"
@@ -49,16 +64,31 @@ class GameState:
 
     def interact(self, obj1: str = "", obj2: str = ""):
         if obj1 not in self.entities:
-            return "Non ho capito con quali oggetti vuoi interagire, riprova."
+            return EnumMsg.errore_interagisci
 
         response = self.entities[obj1].interact(self, obj2)
         if response: return response
 
         if obj2 not in self.entities:
-            return "Non ho capito con quali oggetti vuoi interagire, riprova."
+            return EnumMsg.errore_interagisci
         
         response = self.entities[obj2].interact(self, obj1)
         if response: return response
 
         return f"'{obj1}' e '{obj2}' non possono essere combinati assieme."
+
+    def move(self, direction: str = ""):
+        if self.player_position == "":
+            self.player_position = RoomStrings.stanza_vuota
+            return self.rooms[RoomStrings.stanza_vuota].describe(self)
+
+        if direction not in ["nord", "est", "sud", "ovest"]:
+            return EnumMsg.errore_direzione
+
+        dst_room = self.rooms[self.player_position].directions[direction]
+        if dst_room == "":
+            return "In quella direzione non vedo porte, vuoi provare ad attraversare i muri come i fantasmi?"
+
+        self.player_position = dst_room
+        return f"Vai a {direction}." + "\n" + self.rooms[dst_room].describe(self)
         

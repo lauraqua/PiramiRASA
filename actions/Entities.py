@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar, TYPE_CHECKING
-from .strings import StrEnum
+from .strings import StrEnum, RoomStrings
 
 if TYPE_CHECKING:
     from .GameState import GameState
@@ -39,7 +39,7 @@ class Entity:
 class Chiave(Entity):
     name: ClassVar[str] = StrEnum.chiave
     pickable: bool = True
-    position: str = StrEnum.ingresso
+    position: str = RoomStrings.stanza_vuota
 
     def describe(self, gs: GameState) -> str:
         if self.position == StrEnum.inventario:
@@ -51,7 +51,7 @@ class Chiave(Entity):
 @dataclass
 class Cassa(Entity):
     name: ClassVar[str] = StrEnum.cassa
-    position: str = StrEnum.ingresso
+    position: str = RoomStrings.stanza_vuota
     open: bool = False
 
     def describe(self, gs: GameState) -> str:
@@ -78,7 +78,7 @@ class Cassa(Entity):
             return f"La {self.name} è stata già aperta!"
         
         if gs.entities[StrEnum.chiave].position != StrEnum.inventario:
-            return f"Non hai {StrEnum.chiave} nell'{StrEnum.inventario}!"
+            return f"Quale {StrEnum.chiave}?"
 
         self.open = True
         gs.entities[StrEnum.biglietto].visible = True
@@ -102,7 +102,7 @@ class Mattone(Entity):
     name: ClassVar[str] = StrEnum.mattone
     visible: bool = False
     pickable: bool = True
-    position: str = StrEnum.ingresso
+    position: str = RoomStrings.stanza_vuota
 
     def describe(self, gs: GameState) -> str:
         return "Un mattone."
@@ -113,7 +113,7 @@ class Biglietto(Entity):
     name: ClassVar[str] = StrEnum.biglietto
     visible: bool = False
     pickable: bool = True
-    position: str = StrEnum.ingresso
+    position: str = RoomStrings.stanza_vuota
 
     def describe(self, gs: GameState) -> str:
         return "Leggi il biglietto: 'Lancia il mattone sulla porta'."
@@ -121,14 +121,14 @@ class Biglietto(Entity):
     
     def leggi_biglietto(self, gs: GameState):
         if self.position != StrEnum.inventario:
-            return f"Non hai {self.name} nell'{StrEnum.inventario}!"
+            return f"Quale {self.name}?"
 
         return "Leggi il biglietto: 'Lancia il mattone sulla porta'"
 
 
     def interact(self, gs: GameState, entity: str|None) -> str:
         if self.position != StrEnum.inventario:
-            return f"Non hai {self.name} nell'{StrEnum.inventario}!"
+            return f"Quale {self.name}?"
 
         return "Leggi il biglietto: 'Lancia il mattone sulla porta'"
     
@@ -136,7 +136,7 @@ class Biglietto(Entity):
 @dataclass
 class Porta(Entity):
     name: ClassVar[str] = StrEnum.porta
-    position: str = StrEnum.ingresso
+    position: str = RoomStrings.stanza_vuota
     open: bool = False
 
     def describe(self, gs: GameState) -> str:
@@ -164,7 +164,7 @@ class Porta(Entity):
             return f"La {self.name} è stata già aperta!"
         
         if gs.entities[StrEnum.chiave].position != StrEnum.inventario:
-            return f"Non hai {StrEnum.chiave} nell'{StrEnum.inventario}!"
+            return f"Quale {StrEnum.chiave}?"
         
         return "La chiave è troppo piccola per l'ingombrante serratura della porta."
 
@@ -177,10 +177,11 @@ class Porta(Entity):
             return f"La {self.name} è stata già aperta!"
         
         if gs.entities[StrEnum.mattone].position != StrEnum.inventario:
-            return f"Non hai {StrEnum.mattone} nell'{StrEnum.inventario}!"
+            return f"Quale {StrEnum.mattone}?"
         
         self.open = True
         gs.entities[StrEnum.mattone].remove()
+        gs.rooms[RoomStrings.stanza_vuota].directions["nord"] = RoomStrings.stanza_leve
         
         return "Carichi con tutta la forza che hai e lanci il mattone contro la porta. Il legno cede e la porta si apre!"
 

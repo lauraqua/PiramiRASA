@@ -4,7 +4,29 @@ from rasa_sdk.events import SlotSet
 from rasa_sdk.executor import CollectingDispatcher
 import json
 from .GameState import GameState
-from .strings import StrEnum
+from .strings import StrEnum, EnumMsg
+    
+from .Room import Room, StanzaVuota, StanzaLeve
+
+
+class ActionInfo(Action):
+    def name(self) -> Text:
+        return "action_inizia_gioco"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+
+        gs = GameState(json.loads(tracker.get_slot("game_state")))
+
+        if gs.isGameStarted():
+            gs = GameState()
+
+        response = f"Ciao! Questo è PiramiRASA e io sarò la tua guida.\n{gs.move()}"
+
+        dispatcher.utter_message(text=response)
+
+        return [SlotSet("game_state", gs.toJSON())]
     
 
 class ActionInfo(Action):
@@ -14,11 +36,11 @@ class ActionInfo(Action):
     def run(self, dispatcher: CollectingDispatcher,
             tracker: Tracker,
             domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
-        
+
         gs = GameState(json.loads(tracker.get_slot("game_state")))
-        item = None
 
         entities = tracker.latest_message.get("entities", [])
+        item = None
 
         for blob in entities:
             if blob["entity"] in ["oggetto", "stanza"]:
@@ -38,15 +60,15 @@ class ActionPrendi(Action):
             domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
         
         gs = GameState(json.loads(tracker.get_slot("game_state")))
-        item = ""
 
-        entities = tracker.latest_message.get("entities", [])
+        objects = [
+            e["value"].lower().strip()
+            for e in tracker.latest_message.get("entities", [])
+            if e["entity"] == "oggetto"
+        ]
 
-        for blob in entities:
-            if blob["entity"] == "oggetto":
-                item = blob["value"].lower().strip()
-
-        dispatcher.utter_message(text=gs.pick_item(item))
+        for obj in objects:
+            dispatcher.utter_message(text=gs.pick_item(obj))
 
         return [SlotSet("game_state", gs.toJSON())]
 
@@ -61,16 +83,43 @@ class ActionInteragisci(Action):
 
         gs = GameState(json.loads(tracker.get_slot("game_state")))
 
-        entities = [
+        objects = [
             e["value"].lower().strip()
             for e in tracker.latest_message.get("entities", [])
             if e["entity"] == "oggetto"
         ]
 
-        obj1 = entities[0] if len(entities) > 0 else None
-        obj2 = entities[1] if len(entities) > 1 else None
+        if len(objects) == 0 or len(objects) > 2:
+            dispatcher.utter_message(text=EnumMsg.errore_interagisci)
+        else:
+            obj1 = objects[0] if len(objects) > 0 else None
+            obj2 = objects[1] if len(objects) > 1 else None
 
-        dispatcher.utter_message(text=gs.interact(obj1, obj2))
+            dispatcher.utter_message(text=gs.interact(obj1, obj2))
+        
+        return [SlotSet("game_state", gs.toJSON())]
+
+
+class ActionVai(Action):
+    def name(self) -> Text:
+        return "action_vai"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+
+        gs = GameState(json.loads(tracker.get_slot("game_state")))
+
+        directions = [
+            e["value"].lower().strip()
+            for e in tracker.latest_message.get("entities", [])
+            if e["entity"] == "direzione"
+        ]
+
+        if len(directions) != 1:
+            dispatcher.utter_message(text=EnumMsg.errore_interagisci)
+        else:
+            dispatcher.utter_message(text=gs.move(directions[0]))
         
         return [SlotSet("game_state", gs.toJSON())]
                         

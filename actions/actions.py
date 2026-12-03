@@ -69,6 +69,10 @@ class ActionPrendi(Action):
             if e["entity"] == "oggetto"
         ]
 
+        if len(objects) == 0:
+            dispatcher.utter_message(text=EnumMsg.errore_prendi)
+            dispatcher.utter_message(json_message={"audio": "https://github.com/lauraqua/PiramiRASA/blob/main/media/audio/FAAAH.mp3?raw=true"})
+
         for obj in objects:
             for msg in gs.pick_item(obj):
                 dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
@@ -95,6 +99,7 @@ class ActionInteragisci(Action):
 
         if len(objects) == 0 or len(objects) > 2:
             dispatcher.utter_message(text=EnumMsg.errore_interagisci)
+            dispatcher.utter_message(json_message={"audio": "https://github.com/lauraqua/PiramiRASA/blob/main/media/audio/FAAAH.mp3"})
         else:
             obj1 = objects[0] if len(objects) > 0 else None
             obj2 = objects[1] if len(objects) > 1 else None
@@ -123,6 +128,7 @@ class ActionVai(Action):
 
         if len(directions) != 1:
             dispatcher.utter_message(text=EnumMsg.errore_interagisci)
+            dispatcher.utter_message(json_message={"audio": "https://github.com/lauraqua/PiramiRASA/blob/main/media/audio/FAAAH.mp3"})
         else:
             for msg in gs.move(directions[0]):
                 dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)

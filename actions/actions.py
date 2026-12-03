@@ -24,7 +24,7 @@ class ActionInfo(Action):
 
         dispatcher.utter_message(text="Ciao! Questo è PiramiRASA e io sarò la tua guida.")
         for msg in gs.move():
-            dispatcher.utter_message(json_message=msg)
+            dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
         dispatcher.utter_message(json_message={"audio": "https://samplelib.com/mp3/sample-3s.mp3"})
 
         return [SlotSet("game_state", gs.toJSON())]
@@ -48,7 +48,7 @@ class ActionInfo(Action):
                 item = blob["value"].lower().strip()
 
         for msg in gs.get_description(item):
-            dispatcher.utter_message(json_message=msg)
+            dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
 
         return [SlotSet("game_state", gs.toJSON())]
 
@@ -71,7 +71,7 @@ class ActionPrendi(Action):
 
         for obj in objects:
             for msg in gs.pick_item(obj):
-                dispatcher.utter_message(json_message=msg)
+                dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
 
 
         return [SlotSet("game_state", gs.toJSON())]
@@ -100,8 +100,8 @@ class ActionInteragisci(Action):
             obj2 = objects[1] if len(objects) > 1 else None
 
             for msg in gs.interact(obj1, obj2):
-                dispatcher.utter_message(json_message=msg)
-        
+                dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
+
         return [SlotSet("game_state", gs.toJSON())]
 
 
@@ -125,7 +125,7 @@ class ActionVai(Action):
             dispatcher.utter_message(text=EnumMsg.errore_interagisci)
         else:
             for msg in gs.move(directions[0]):
-                dispatcher.utter_message(json_message=msg)
+                dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
         
         return [SlotSet("game_state", gs.toJSON())]
                         

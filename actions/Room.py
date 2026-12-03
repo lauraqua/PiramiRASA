@@ -43,10 +43,10 @@ class StanzaVuota(Room):
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return "Ti trovi in una stanza buia e polverosa, nell'oscurità noti un oggetto luccicante e uno ingombrante, sono una chiave e una cassa."
+            return [{"text": "Ti trovi in una stanza buia e polverosa, nell'oscurità noti un oggetto luccicante e uno ingombrante, sono una chiave e una cassa."}]
             
         stato_cassa = "aperta" if gs.entities[StrEnum.cassa].open else "chiusa"
-        return f"Ti trovi in una stanza buia e polverosa ed è presente una cassa {stato_cassa}. {self.floor_items(gs)}"
+        return [{"text": f"Ti trovi in una stanza buia e polverosa ed è presente una cassa {stato_cassa}. {self.floor_items(gs)}"}]
 
 
 @dataclass
@@ -56,6 +56,6 @@ class StanzaLeve(Room):
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return "Ti trovi in una stanza buia, illuminata dai pochi raggi di luce che varcano le strette fessure della botola, davanti a te vedi solo 3 Leve, una a sinistra Rossa, una centrale Blu e una a destra Gialla."
+            return [{"text": "Ti trovi in una stanza buia, illuminata dai pochi raggi di luce che varcano le strette fessure della botola, davanti a te vedi solo 3 Leve, una a sinistra Rossa, una centrale Blu e una a destra Gialla."}]
         
-        return ""
+        return [{"text": ""}]

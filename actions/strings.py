@@ -4,8 +4,7 @@ class StrEnum:
     porta = "porta"
     cassa = "cassa"
     mattone = "mattone"
-    ingresso = "ingresso"
-    inventario = "inventory"
+    inventario = "inventario"
 
 class RoomStrings:
     stanza_vuota = "Stanza Vuota"

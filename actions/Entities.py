@@ -14,7 +14,7 @@ class Entity:
     visible: bool = True
     position: str = ""
 
-    def describe(self, gs: GameState) -> str: return ""
+    def describe(self, gs: GameState) -> list[dict[str, str]]: return [{"": ""}]
 
     def remove(self):
         self.visible = False
@@ -22,15 +22,15 @@ class Entity:
 
     def add_to_inventory(self):
         if not self.visible:
-            return "Sicuro di aver scritto correttamente l'oggetto da prendere?"
+            return [{"text": "Sicuro di aver scritto correttamente l'oggetto da prendere?"}]
         if not self.pickable:
-            return f"Non puoi prendere {self.name}"
+            return [{"text": f"Non puoi prendere {self.name}"}]
 
         if self.position == StrEnum.inventario:
-            return f"Hai già {self.name} nell'inventario."
+            return [{"text": f"Hai già {self.name} nell'inventario."}]
         
         self.position = StrEnum.inventario
-        return f"Hai raccolto {self.name}, ora è nel tuo inventario."
+        return [{"text": f"Hai raccolto {self.name}, ora è nel tuo inventario."}]
 
     def interact(self, gs: GameState, entity: str|None) -> str|None: return None
 
@@ -43,9 +43,9 @@ class Chiave(Entity):
 
     def describe(self, gs: GameState) -> str:
         if self.position == StrEnum.inventario:
-            return "Una chiave luccicante."
+            return [{"text": "Una chiave luccicante."}]
         else:
-            return "Una chiave luccicante si trova a terra al centro della stanza."
+            return [{"text": "Una chiave luccicante si trova a terra al centro della stanza."}]
 
 
 @dataclass
@@ -56,36 +56,36 @@ class Cassa(Entity):
 
     def describe(self, gs: GameState) -> str:
         if self.open:
-            return "Una cassa aperta."
+            return [{"text": "Una cassa aperta."}]
         else:
-            return "È chiusa da un robusto lucchetto. Ti serve qualcosa per aprirla."
+            return [{"text": "È chiusa da un robusto lucchetto. Ti serve qualcosa per aprirla."}]
 
         
     def apri_cassa(self, gs: GameState):
         if not self.visible:
-            return f"Non c'è nessuna {self.name}!"
+            return [{"text": f"Non c'è nessuna {self.name}!"}]
         
         if self.open:
-            return f"La {self.name} è stata già aperta!"
+            return [{"text": f"La {self.name} è stata già aperta!"}]
         
-        return "È chiusa da un robusto lucchetto. Ti serve qualcosa per aprirla." 
+        return [{"text": "È chiusa da un robusto lucchetto. Ti serve qualcosa per aprirla."}]
 
     def apri_cassa_chiave(self, gs: GameState):
         if not self.visible:
-            return f"Non c'è nessuna {self.name}!"
+            return [{"text": f"Non c'è nessuna {self.name}!"}]
         
         if self.open:
-            return f"La {self.name} è stata già aperta!"
+            return [{"text": f"La {self.name} è stata già aperta!"}]
         
         if gs.entities[StrEnum.chiave].position != StrEnum.inventario:
-            return f"Quale {StrEnum.chiave}?"
+            return [{"text": f"Quale {StrEnum.chiave}?"}]
 
         self.open = True
         gs.entities[StrEnum.biglietto].visible = True
         gs.entities[StrEnum.mattone].visible = True
         gs.entities[StrEnum.chiave].remove()
 
-        return "La chiave entra perfettamente nella serratura del lucchetto. La giri e la cassa si apre: all'interno trovi un biglietto e un mattone!"
+        return [{"text": "La chiave entra perfettamente nella serratura del lucchetto. La giri e la cassa si apre: all'interno trovi un biglietto e un mattone!"}]
 
     def interact(self, gs: GameState, entity: str|None) -> str:
         if not entity:
@@ -105,7 +105,7 @@ class Mattone(Entity):
     position: str = RoomStrings.stanza_vuota
 
     def describe(self, gs: GameState) -> str:
-        return "Un mattone."
+        return [{"text": "Un mattone."}]
 
 
 @dataclass
@@ -116,21 +116,14 @@ class Biglietto(Entity):
     position: str = RoomStrings.stanza_vuota
 
     def describe(self, gs: GameState) -> str:
-        return "Leggi il biglietto: 'Lancia il mattone sulla porta'."
-
-    
-    def leggi_biglietto(self, gs: GameState):
-        if self.position != StrEnum.inventario:
-            return f"Quale {self.name}?"
-
-        return "Leggi il biglietto: 'Lancia il mattone sulla porta'"
+        return [{"photo": "https://github.com/lauraqua/PiramiRASA/blob/main/media/image/bigliettino.jpeg?raw=true"}]
 
 
     def interact(self, gs: GameState, entity: str|None) -> str:
         if self.position != StrEnum.inventario:
-            return f"Quale {self.name}?"
+            return [{"text": f"Quale {self.name}?"}]
 
-        return "Leggi il biglietto: 'Lancia il mattone sulla porta'"
+        return self.describe(gs)
     
 
 @dataclass
@@ -141,49 +134,49 @@ class Porta(Entity):
 
     def describe(self, gs: GameState) -> str:
         if self.open:
-            return "Porta aperta."
+            return [{"text": "Porta aperta."}]
         else:
-            return "Una porta decisamente datata e malridotta, ma non abbastanza per abbatterla a mano."
+            return [{"text": "Una porta decisamente datata e malridotta, ma non abbastanza per abbatterla a mano."}]
 
 
     def apri_porta(self, gs: GameState):
         if not self.visible:
-            return f"Non c'è nessuna {self.name}!"
+            return [{"text": f"Non c'è nessuna {self.name}!"}]
 
         if self.open:
-            return f"La {self.name} è stata già aperta!"
+            return [{"text": f"La {self.name} è stata già aperta!"}]
         
-        return "Provi a spingerla, ma non si muove di un millimetro."
+        return [{"text": "Provi a spingerla, ma non si muove di un millimetro."}]
 
 
     def apri_porta_chiave(self, gs: GameState):
         if not self.visible:
-            return f"Non c'è nessuna {self.name}!"
+            return [{"text": f"Non c'è nessuna {self.name}!"}]
         
         if self.open:
-            return f"La {self.name} è stata già aperta!"
+            return [{"text": f"La {self.name} è stata già aperta!"}]
         
         if gs.entities[StrEnum.chiave].position != StrEnum.inventario:
-            return f"Quale {StrEnum.chiave}?"
+            return [{"text": f"Quale {StrEnum.chiave}?"}]
         
-        return "La chiave è troppo piccola per l'ingombrante serratura della porta."
+        return [{"text": "La chiave è troppo piccola per l'ingombrante serratura della porta."}]
 
 
     def apri_porta_mattone(self, gs: GameState):
         if not self.visible:
-            return f"Non c'è nessuna {self.name}!"
+            return [{"text": f"Non c'è nessuna {self.name}!"}]
 
         if self.open:
-            return f"La {self.name} è stata già aperta!"
+            return [{"text": f"La {self.name} è stata già aperta!"}]
         
         if gs.entities[StrEnum.mattone].position != StrEnum.inventario:
-            return f"Quale {StrEnum.mattone}?"
+            return [{"text": f"Quale {StrEnum.mattone}?"}]
         
         self.open = True
         gs.entities[StrEnum.mattone].remove()
         gs.rooms[RoomStrings.stanza_vuota].directions["nord"] = RoomStrings.stanza_leve
         
-        return "Carichi con tutta la forza che hai e lanci il mattone contro la porta. Il legno cede e la porta si apre!"
+        return [{"text": "Carichi con tutta la forza che hai e lanci il mattone contro la porta. Il legno cede e la porta si apre!"}]
 
     
     def interact(self, gs: GameState, entity: str|None) -> str:

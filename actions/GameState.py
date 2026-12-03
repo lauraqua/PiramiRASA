@@ -49,33 +49,33 @@ class GameState:
 
     def get_description(self, item: str|None):
         if item == None:
-            return self.rooms[self.player_position].describe(self) + "\n" + str(self.inventory)
+            return self.rooms[self.player_position].describe(self) + [{"text": str(self.inventory)}]
 
         if item not in self.entities: 
-            return "Sicuro di aver scritto correttamente l'oggetto da prendere?"
+            return [{"text": "Sicuro di aver scritto correttamente l'oggetto da prendere?"}]
 
         return self.entities[item].describe(self)
 
     def pick_item(self, item: str):
         if item not in self.entities: 
-            return "Sicuro di aver scritto correttamente l'oggetto da prendere?"
+            return [{"text": "Sicuro di aver scritto correttamente l'oggetto da prendere?"}]
 
         return self.entities[item].add_to_inventory()
 
     def interact(self, obj1: str = "", obj2: str = ""):
         if obj1 not in self.entities:
-            return EnumMsg.errore_interagisci
+            return [{"text": EnumMsg.errore_interagisci}]
 
         response = self.entities[obj1].interact(self, obj2)
         if response: return response
 
         if obj2 not in self.entities:
-            return EnumMsg.errore_interagisci
+            return [{"text": EnumMsg.errore_interagisci}]
         
         response = self.entities[obj2].interact(self, obj1)
         if response: return response
 
-        return f"'{obj1}' e '{obj2}' non possono essere combinati assieme."
+        return [{"text": f"'{obj1}' e '{obj2}' non possono essere combinati assieme."}]
 
     def move(self, direction: str = ""):
         if self.player_position == "":
@@ -83,12 +83,12 @@ class GameState:
             return self.rooms[RoomStrings.stanza_vuota].describe(self)
 
         if direction not in ["nord", "est", "sud", "ovest"]:
-            return EnumMsg.errore_direzione
+            return [{"text": EnumMsg.errore_direzione}]
 
         dst_room = self.rooms[self.player_position].directions[direction]
         if dst_room == "":
-            return "In quella direzione non vedo porte, vuoi provare ad attraversare i muri come i fantasmi?"
+            return [{"text": "In quella direzione non vedo porte, vuoi provare ad attraversare i muri come i fantasmi?"}]
 
         self.player_position = dst_room
-        return f"Vai a {direction}." + "\n" + self.rooms[dst_room].describe(self)
+        return [{"text": f"Vai a {direction}."}] + self.rooms[dst_room].describe(self)
         

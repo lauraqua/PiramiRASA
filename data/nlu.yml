@@ -65,7 +65,6 @@ nlu:
     - [est](direzione)
     - [ovest](direzione)
     - torna nella [stanza della vergine](stanza)
-    - vai dal [mercante](personaggio)
     - torna all'[ingresso](stanza)
     - entra nel [corridoio](stanza)
 

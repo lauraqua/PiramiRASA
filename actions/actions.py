@@ -9,7 +9,7 @@ from .strings import StrEnum, EnumMsg
 from .Room import Room, StanzaVuota, StanzaLeve
 
 
-class ActionInfo(Action):
+class ActionIniziaGioco(Action):
     def name(self) -> Text:
         return "action_inizia_gioco"
 

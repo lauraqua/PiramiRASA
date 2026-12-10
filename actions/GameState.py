@@ -20,6 +20,7 @@ class GameState:
             StrEnum.leva_rossa: LevaRossa(),
             StrEnum.leva_gialla: LevaGialla(),
             StrEnum.leva_blu: LevaBlu(),
+            StrEnum.spada: Spada(),
         }
 
         self.rooms: dict[str, Room] = {
@@ -98,7 +99,7 @@ class GameState:
         if item == None:
             return self.rooms[self.player_position].describe(self) + [{"text": self.get_inventory_description()}]
 
-        if item not in self.entities: 
+        if item not in self.entities or not self.entities[item].visible:
             return [{"text": "Sicuro di aver scritto correttamente l'oggetto da prendere?"}]
 
         return self.entities[item].describe(self)
@@ -110,13 +111,13 @@ class GameState:
         return self.entities[item].add_to_inventory()
 
     def interact(self, obj1: str = "", obj2: str = ""):
-        if obj1 not in self.entities:
+        if obj1 not in self.entities or self.entities[obj1].position not in [self.player_position, StrEnum.inventario] or not self.entities[obj1].visible:
             return [{"text": EnumMsg.errore_interagisci}]
 
         response = self.entities[obj1].interact(self, obj2)
         if response: return response
 
-        if obj2 not in self.entities:
+        if obj2 not in self.entities or self.entities[obj1].position not in [self.player_position, StrEnum.inventario] or not self.entities[obj2].visible:
             return [{"text": EnumMsg.errore_interagisci}]
         
         response = self.entities[obj2].interact(self, obj1)

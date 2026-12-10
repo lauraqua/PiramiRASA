@@ -194,7 +194,6 @@ class Porta(Entity):
 @dataclass
 class LevaRossa(Entity):
     name: ClassVar[str] = StrEnum.leva_rossa
-    visible: bool = False
     position: str = RoomStrings.stanza_leve
 
     def describe(self, gs: GameState) -> str:
@@ -210,21 +209,20 @@ class LevaRossa(Entity):
 @dataclass
 class LevaGialla(Entity):
     name: ClassVar[str] = StrEnum.leva_gialla
-    visible: bool = False
     position: str = RoomStrings.stanza_leve
 
     def describe(self, gs: GameState) -> str:
         return [{"text": f"Una {self.name}"}]
 
     def interact(self, gs: GameState, entity: str|None) -> str:
+        gs.entities[StrEnum.spada].visible = True
 
-        return self.describe(gs)
+        return [{"text": "Si apre un misterioso varco dal soffitto e un pesante oggetto cade a terra, per fortuna non eri lì sotto altrimenti non potresti raccontarlo. A terra una spada di legno ti attende."}, {"photo": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/wood_sword.png"}]
 
     
 @dataclass
 class LevaBlu(Entity):
     name: ClassVar[str] = StrEnum.leva_blu
-    visible: bool = False
     position: str = RoomStrings.stanza_leve
 
     def describe(self, gs: GameState) -> str:
@@ -234,5 +232,16 @@ class LevaBlu(Entity):
         gs.rooms[RoomStrings.stanza_leve].directions["nord"] = RoomStrings.stanza_rotonda
         gs.rooms[RoomStrings.stanza_leve].directions["est"] = RoomStrings.biblioteca
         gs.rooms[RoomStrings.stanza_leve].directions["ovest"] = RoomStrings.stanza_del_mercante
-        
+
         return [{"text": "La leva ha aperto una grande porta di fronte a te e le 2 laterali"}]
+
+    
+@dataclass
+class Spada(Entity):
+    name: ClassVar[str] = StrEnum.spada
+    pickable: bool = True
+    visible: bool = False
+    position: str = RoomStrings.stanza_leve
+
+    def describe(self, gs: GameState) -> str:
+        return [{"text": f'Una spada di legno. Sul manico c\'è inciso il nome "Marco B."'}]

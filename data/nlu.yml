@@ -100,6 +100,7 @@ nlu:
 - intent: prendi
   examples: |
     - prendi il [mattone](oggetto)
+    - prendi la [spada](oggetto)
     - prendi la [chiave](oggetto)
     - raccolgo la [chiave](oggetto)
     - prendi il [biglietto](oggetto)

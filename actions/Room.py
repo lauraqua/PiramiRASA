@@ -74,7 +74,7 @@ class StanzaRotonda(Room):
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return [{"text": "Ti trovi in una stanza rotonda, quasi vuota se non fosse per una vecchia leva arrugginita al centro. Noti due porte, una all'opposto dell'altra e che il pavimento sembra non essere fissato alle pareti ma solo appoggiato."}, {"image": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/stanza_dei_giochi.jpeg"}]
+            return [{"text": "Ti trovi in una stanza rotonda, quasi vuota se non fosse per una vecchia leva arrugginita al centro. Noti due porte, una all'opposto dell'altra e che il pavimento sembra non essere fissato alle pareti ma solo appoggiato."}]
         
         return [{"text": "Una sala circolare con al centro una leva e due porte una opposta all'altra."}]
 
@@ -92,7 +92,7 @@ class StanzaDelMercante(Room):
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return [{"text": "Vedi una mummia che ti fissa dritto negli occhi… cioè fissa è un parolone, ha solo un occhio che tra l'altro è un rubino. Ma tralasciando i dettagli, lui è un mercante e davanti a sé ha un tavolo con vari oggetti appoggiati e davanti a loro dei prezzi."}, {"image": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/mummia.jpeg"}]
+            return [{"text": "Vedi una mummia che ti fissa dritto negli occhi… cioè fissa è un parolone, ha solo un occhio che tra l'altro è un rubino. Ma tralasciando i dettagli, lui è un mercante e davanti a sé ha un tavolo con vari oggetti appoggiati e davanti a loro dei prezzi."}, {"photo": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/mummia.jpeg"}]
         
         return [{"text": "Vedi una mummia con davanti a sé un tavolo adibito a bancarella con in vendita alcuni oggetti."}]
 

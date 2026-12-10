@@ -8,6 +8,7 @@ class StrEnum:
     leva_rossa = "leva rossa"
     leva_gialla = "leva gialla"
     leva_blu = "leva blu"
+    spada = "spada"
 
 class RoomStrings:
     stanza_vuota = "Stanza Vuota"

@@ -193,7 +193,7 @@ class ActionVai(Action):
 
         if len(directions) != 1:
             dispatcher.utter_message(text=EnumMsg.errore_interagisci)
-            dispatcher.utter_message(json_message={"audio": "https://github.com/lauraqua/PiramiRASA/blob/main/media/audio/FAAAH.mp3"})
+            dispatcher.utter_message(json_message={"audio": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/audio/FAAAH.mp3"})
         else:
             for msg in gs.move(directions[0]):
                 dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)

@@ -21,6 +21,7 @@ nlu:
     - exit
     - mi sono stufato
     - è tardi
+    - arrivederci
 
 - intent: chi_sono
   examples: |

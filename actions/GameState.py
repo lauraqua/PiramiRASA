@@ -1,8 +1,8 @@
 from __future__ import annotations
 import json
 from .strings import StrEnum, RoomStrings, EnumMsg
-from .Entities import Entity, Chiave, Cassa, Mattone, Porta, Biglietto
-from .Room import Room, StanzaVuota, StanzaLeve
+from .Entities import *
+from .Room import *
 from pathlib import Path
 
 SAVES_FOLDER = Path("saves")
@@ -16,12 +16,18 @@ class GameState:
             StrEnum.cassa: Cassa(),
             StrEnum.mattone: Mattone(),
             StrEnum.porta: Porta(),
-            StrEnum.biglietto: Biglietto()
+            StrEnum.biglietto: Biglietto(),
+            StrEnum.leva_rossa: LevaRossa(),
+            StrEnum.leva_gialla: LevaGialla(),
+            StrEnum.leva_blu: LevaBlu(),
         }
 
         self.rooms: dict[str, Room] = {
             RoomStrings.stanza_vuota: StanzaVuota(),
             RoomStrings.stanza_leve: StanzaLeve(),
+            RoomStrings.stanza_rotonda: StanzaRotonda(),
+            RoomStrings.stanza_del_mercante: StanzaDelMercante(),
+            RoomStrings.biblioteca: Biblioteca(),
         }
 
         for k, v in dictionary.items():
@@ -41,6 +47,9 @@ class GameState:
 
     def toJSON(self):
         return json.dumps(self, default=lambda o: o.__dict__)
+
+    def reset(self):
+        self.__init__()
 
     def save(self, sender_id: str, save_name: str):
         if not SAVES_FOLDER.exists():
@@ -70,9 +79,24 @@ class GameState:
     def inventory(self):
         return [obj.name for obj in self.entities.values() if obj.position == StrEnum.inventario]
 
+    def get_inventory_description(self):
+        description = "Lo zaino contiene: "
+
+        for item in self.inventory:
+            description += item + ", "
+
+        if description[-2:] == ", ":
+            description = description[:-2] + "."
+
+        # check if items have been added
+        if description[-1] != ".":
+            description = "Lo zaino è vuoto!"
+
+        return description
+    
     def get_description(self, item: str|None = None):
         if item == None:
-            return self.rooms[self.player_position].describe(self) + [{"text": str(self.inventory)}]
+            return self.rooms[self.player_position].describe(self) + [{"text": self.get_inventory_description()}]
 
         if item not in self.entities: 
             return [{"text": "Sicuro di aver scritto correttamente l'oggetto da prendere?"}]

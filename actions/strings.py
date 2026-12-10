@@ -5,10 +5,16 @@ class StrEnum:
     cassa = "cassa"
     mattone = "mattone"
     inventario = "inventario"
+    leva_rossa = "leva rossa"
+    leva_gialla = "leva gialla"
+    leva_blu = "leva blu"
 
 class RoomStrings:
     stanza_vuota = "Stanza Vuota"
     stanza_leve = "Stanza delle Leve"
+    stanza_rotonda = "Stanza rotonda"
+    stanza_del_mercante = "Stanza del Mercante"
+    biblioteca = "Biblioteca"
 
 class EnumMsg:
     errore_direzione = "Non ho capito in quale direzione ti vuoi muovere. Riprova."

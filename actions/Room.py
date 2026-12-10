@@ -56,6 +56,61 @@ class StanzaLeve(Room):
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return [{"text": "Ti trovi in una stanza buia, illuminata dai pochi raggi di luce che varcano le strette fessure della botola, davanti a te vedi solo 3 Leve, una a sinistra Rossa, una centrale Blu e una a destra Gialla."}]
+            return [{"text": "Ti trovi nella polverosa stanza delle leve, completamente vuota se non fosse per le 3 Leve che vedi di fronte a te, una a sinistra Rossa, una centrale Blu e una a destra Gialla."}]
         
-        return [{"text": ""}]
+        return [{"text": "Una stanza vuota con 3 leve: una Leva Rossa, una Leva Blu e una Leva Gialla"}]
+
+
+@dataclass
+class StanzaRotonda(Room):
+    name: ClassVar[str] = RoomStrings.stanza_rotonda
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": "",
+        "est": "",
+        "sud": RoomStrings.stanza_leve,
+        "ovest": ""
+    })
+
+    def describe(self, gs: GameState) -> str:
+        if not self.visited:
+            self.visited = True
+            return [{"text": "Ti trovi in una stanza rotonda, quasi vuota se non fosse per una vecchia leva arrugginita al centro. Noti due porte, una all'opposto dell'altra e che il pavimento sembra non essere fissato alle pareti ma solo appoggiato."}, {"image": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/stanza_dei_giochi.jpeg"}]
+        
+        return [{"text": "Una sala circolare con al centro una leva e due porte una opposta all'altra."}]
+
+
+@dataclass
+class StanzaDelMercante(Room):
+    name: ClassVar[str] = RoomStrings.stanza_del_mercante
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": "",
+        "est": RoomStrings.stanza_leve,
+        "sud": "",
+        "ovest": ""
+    })
+
+    def describe(self, gs: GameState) -> str:
+        if not self.visited:
+            self.visited = True
+            return [{"text": "Vedi una mummia che ti fissa dritto negli occhi… cioè fissa è un parolone, ha solo un occhio che tra l'altro è un rubino. Ma tralasciando i dettagli, lui è un mercante e davanti a sé ha un tavolo con vari oggetti appoggiati e davanti a loro dei prezzi."}, {"image": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/mummia.jpeg"}]
+        
+        return [{"text": "Vedi una mummia con davanti a sé un tavolo adibito a bancarella con in vendita alcuni oggetti."}]
+
+    
+@dataclass
+class Biblioteca(Room):
+    name: ClassVar[str] = RoomStrings.biblioteca
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": "",
+        "est": "",
+        "sud": "",
+        "ovest": RoomStrings.stanza_leve
+    })
+
+    def describe(self, gs: GameState) -> str:
+        if not self.visited:
+            self.visited = True
+            return [{"text": "Sulla destra vedi un'enorme libreria grande tutta la parete e guardando bene sembra che ci sia qualcosa sopra di essa, alla tua sinistra, invece, vedi 5 vasi in fila, chissà cosa contengono?"}]
+        
+        return [{"text": "Una stanza con un'enorme libreria con qualcosa sulla cima e 5 vasi."}]
+

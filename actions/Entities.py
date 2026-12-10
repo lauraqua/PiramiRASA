@@ -189,3 +189,50 @@ class Porta(Entity):
             return self.apri_porta_mattone(gs)
 
         return None
+
+
+@dataclass
+class LevaRossa(Entity):
+    name: ClassVar[str] = StrEnum.leva_rossa
+    visible: bool = False
+    position: str = RoomStrings.stanza_leve
+
+    def describe(self, gs: GameState) -> str:
+        return [{"text": f"Una {self.name}"}]
+
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        # GameOver!
+        gs.reset()
+
+        return [{"text": "La leva ha fatto crollare l'intera piramide con te dentro. Game over!"}]
+
+
+@dataclass
+class LevaGialla(Entity):
+    name: ClassVar[str] = StrEnum.leva_gialla
+    visible: bool = False
+    position: str = RoomStrings.stanza_leve
+
+    def describe(self, gs: GameState) -> str:
+        return [{"text": f"Una {self.name}"}]
+
+    def interact(self, gs: GameState, entity: str|None) -> str:
+
+        return self.describe(gs)
+
+    
+@dataclass
+class LevaBlu(Entity):
+    name: ClassVar[str] = StrEnum.leva_blu
+    visible: bool = False
+    position: str = RoomStrings.stanza_leve
+
+    def describe(self, gs: GameState) -> str:
+        return [{"text": f"Una {self.name}"}]
+
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        gs.rooms[RoomStrings.stanza_leve].directions["nord"] = RoomStrings.stanza_rotonda
+        gs.rooms[RoomStrings.stanza_leve].directions["est"] = RoomStrings.biblioteca
+        gs.rooms[RoomStrings.stanza_leve].directions["ovest"] = RoomStrings.stanza_del_mercante
+        
+        return [{"text": "La leva ha aperto una grande porta di fronte a te e le 2 laterali"}]

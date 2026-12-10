@@ -9,19 +9,25 @@ class StrEnum:
     leva_gialla = "leva gialla"
     leva_blu = "leva blu"
     spada = "spada"
+    pulsante = "pulsante"
 
 class RoomStrings:
     stanza_vuota = "Stanza Vuota"
     stanza_leve = "Stanza delle Leve"
-    stanza_rotonda = "Stanza rotonda"
     stanza_del_mercante = "Stanza del Mercante"
     biblioteca = "Biblioteca"
+    stanza_dei_giochi = "Stanza dei giochi"
+    stanza_rotonda = "Stanza rotonda"
+    sala_da_bagno = "Sala da bagno"
+    stanza_dei_gatti = "Stanza dei gatti"
+    stanza_di_reclusione = "Stanza di Reclusione"
+    stanza_del_sarcofago = "Stanza del Sarcofago"
 
 class EnumMsg:
     errore_direzione = "Non ho capito in quale direzione ti vuoi muovere. Riprova."
     errore_interagisci = "Non ho capito con quali oggetti vuoi interagire. Riprova."
     errore_prendi = "Non ho capito cosa vuoi prendere. Che vuoi prendermi in giro?"
-    errore_prendi = "Non ho capito cosa vuoi lasciare. Che vuoi prendermi in giro?"
+    errore_lascia = "Non ho capito cosa vuoi lasciare. Che vuoi prendermi in giro?"
     gioco_salvato = "Gioco salvato con successo nello slot {}!"
     gioco_caricato = "Slot {} caricato con successo!"
     gioco_azzerato = "Gioco azzerato con successo!"

@@ -66,6 +66,11 @@ class StanzaLeve(Room):
     })
 
     def describe(self, gs: GameState) -> str:
+        gs.rooms[RoomStrings.stanza_rotonda].directions["nord"][1] = True
+        gs.rooms[RoomStrings.stanza_rotonda].directions["sud"][1] = True
+        gs.rooms[RoomStrings.stanza_rotonda].directions["est"][1] = False
+        gs.rooms[RoomStrings.stanza_rotonda].directions["ovest"][1] = False
+
         if not self.visited:
             self.visited = True
             return [{"text": "Ti trovi nella polverosa stanza delle leve, completamente vuota se non fosse per le 3 Leve che vedi di fronte a te, una a sinistra Rossa, una centrale Blu e una a destra Gialla."}]
@@ -74,31 +79,13 @@ class StanzaLeve(Room):
 
 
 @dataclass
-class StanzaRotonda(Room):
-    name: ClassVar[str] = RoomStrings.stanza_rotonda
-    directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": "",
-        "est": "",
-        "sud": (RoomStrings.stanza_leve, True),
-        "ovest": ""
-    })
-
-    def describe(self, gs: GameState) -> str:
-        if not self.visited:
-            self.visited = True
-            return [{"text": "Ti trovi in una stanza rotonda, quasi vuota se non fosse per una vecchia leva arrugginita al centro. Noti due porte, una all'opposto dell'altra e che il pavimento sembra non essere fissato alle pareti ma solo appoggiato."}]
-        
-        return [{"text": "Una sala circolare con al centro una leva e due porte una opposta all'altra."}]
-
-
-@dataclass
 class StanzaDelMercante(Room):
     name: ClassVar[str] = RoomStrings.stanza_del_mercante
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": "",
+        "nord": ("", False),
         "est": (RoomStrings.stanza_leve, True),
-        "sud": "",
-        "ovest": ""
+        "sud": ("", False),
+        "ovest": ("", False)
     })
 
     def describe(self, gs: GameState) -> str:
@@ -108,14 +95,14 @@ class StanzaDelMercante(Room):
         
         return [{"text": "Vedi una mummia con davanti a sé un tavolo adibito a bancarella con in vendita alcuni oggetti."}]
 
-    
+
 @dataclass
 class Biblioteca(Room):
     name: ClassVar[str] = RoomStrings.biblioteca
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": "",
-        "est": "",
-        "sud": "",
+        "nord": ("", False),
+        "est": ("", False),
+        "sud": ("", False),
         "ovest": (RoomStrings.stanza_leve, True)
     })
 
@@ -126,3 +113,110 @@ class Biblioteca(Room):
         
         return [{"text": "Una stanza con un'enorme libreria con qualcosa sulla cima e 5 vasi."}]
 
+    
+@dataclass
+class StanzaDeiGiochi(Room):
+    name: ClassVar[str] = RoomStrings.stanza_dei_giochi
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": ("", False),
+        "est": ("", False),
+        "sud": ("", False),
+        "ovest": ("", False)
+    })
+
+    def describe(self, gs: GameState) -> str:
+        if not self.visited:
+            self.visited = True
+            return [{"text": ""}]
+        
+        return [{"text": ""}]
+
+
+@dataclass
+class StanzaRotonda(Room):
+    name: ClassVar[str] = RoomStrings.stanza_rotonda
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": (RoomStrings.stanza_del_sarcofago, True),
+        "est": (RoomStrings.sala_da_bagno, False),
+        "sud": (RoomStrings.stanza_leve, True),
+        "ovest": (RoomStrings.stanza_dei_gatti, False)
+    })
+
+    def describe(self, gs: GameState) -> str:
+        if not self.visited:
+            self.visited = True
+            return [{"text": "Ti trovi in una stanza rotonda, quasi vuota se non fosse per un vecchio pulsante rosso al centro. Noti due porte, una all'opposto dell'altra e che il pavimento sembra non essere fissato alle pareti ma solo appoggiato."}]
+        
+        return [{"text": "Una sala circolare con al centro un pulsante rosso e due porte una opposta all'altra."}]
+
+
+@dataclass
+class SalaDaBagno(Room):
+    name: ClassVar[str] = RoomStrings.sala_da_bagno
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": ("", False),
+        "est": ("", False),
+        "sud": ("", False),
+        "ovest": (RoomStrings.stanza_dei_giochi, True)
+    })
+
+    def describe(self, gs: GameState) -> str:
+        if not self.visited:
+            self.visited = True
+            return [{"text": ""}]
+        
+        return [{"text": ""}]
+
+
+@dataclass
+class StanzaDeiGatti(Room):
+    name: ClassVar[str] = RoomStrings.stanza_dei_gatti
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": (RoomStrings.stanza_di_reclusione, False),
+        "est": (RoomStrings.stanza_rotonda, True),
+        "sud": (RoomStrings.stanza_leve, True),
+        "ovest": ("", False)
+    })
+
+    def describe(self, gs: GameState) -> str:
+        if not self.visited:
+            self.visited = True
+            return [{"text": ""}]
+        
+        return [{"text": ""}]
+
+
+@dataclass
+class StanzaDiReclusione(Room):
+    name: ClassVar[str] = RoomStrings.stanza_di_reclusione
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": ("", False),
+        "est": ("", False),
+        "sud": ("", False),
+        "ovest": ("", False)
+    })
+
+    def describe(self, gs: GameState) -> str:
+        if not self.visited:
+            self.visited = True
+            return [{"text": ""}]
+        
+        return [{"text": ""}]
+
+
+@dataclass
+class StanzaDelSarcofago(Room):
+    name: ClassVar[str] = RoomStrings.stanza_del_sarcofago
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": ("", False),
+        "est": ("", False),
+        "sud": (RoomStrings.stanza_rotonda, False),
+        "ovest": ("", False)
+    })
+
+    def describe(self, gs: GameState) -> str:
+        if not self.visited:
+            self.visited = True
+            return [{"text": ""}]
+        
+        return [{"text": ""}]

@@ -96,6 +96,8 @@ nlu:
     - guarda sul tavolo del [mercante](personaggio)
     - compra la [scala](oggetto)
     - voglio comprare la [pozione](oggetto)
+    - premi il [pulsante](oggetto)
+    - schiaccia il [pulsante](oggetto)
 
 - intent: prendi
   examples: |

@@ -21,14 +21,20 @@ class GameState:
             StrEnum.leva_gialla: LevaGialla(),
             StrEnum.leva_blu: LevaBlu(),
             StrEnum.spada: Spada(),
+            StrEnum.pulsante: Pulsante(),
         }
 
         self.rooms: dict[str, Room] = {
             RoomStrings.stanza_vuota: StanzaVuota(),
             RoomStrings.stanza_leve: StanzaLeve(),
-            RoomStrings.stanza_rotonda: StanzaRotonda(),
             RoomStrings.stanza_del_mercante: StanzaDelMercante(),
             RoomStrings.biblioteca: Biblioteca(),
+            RoomStrings.stanza_dei_giochi: StanzaDeiGiochi(),
+            RoomStrings.stanza_rotonda: StanzaRotonda(),
+            RoomStrings.sala_da_bagno: SalaDaBagno(),
+            RoomStrings.stanza_dei_gatti: StanzaDeiGatti(),
+            RoomStrings.stanza_di_reclusione: StanzaDiReclusione(),
+            RoomStrings.stanza_del_sarcofago: StanzaDelSarcofago()
         }
 
         for k, v in dictionary.items():

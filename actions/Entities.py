@@ -252,3 +252,21 @@ class Spada(Entity):
 
     def describe(self, gs: GameState) -> str:
         return [{"text": f'Una spada di legno. Sul manico c\'è inciso il nome "Marco B."'}]
+
+    
+@dataclass
+class Pulsante(Entity):
+    name: ClassVar[str] = StrEnum.pulsante
+    visible: bool = True
+    position: str = RoomStrings.stanza_rotonda
+
+    def describe(self, gs: GameState) -> str:
+        return [{"text": 'Un pulsante rosso.'}]
+
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        gs.rooms[RoomStrings.stanza_rotonda].directions["nord"][1] = gs.rooms[RoomStrings.stanza_rotonda].directions["est"][1]
+        gs.rooms[RoomStrings.stanza_rotonda].directions["sud"][1] = gs.rooms[RoomStrings.stanza_rotonda].directions["est"][1]
+        gs.rooms[RoomStrings.stanza_rotonda].directions["est"][1] = not gs.rooms[RoomStrings.stanza_rotonda].directions["nord"][1]
+        gs.rooms[RoomStrings.stanza_rotonda].directions["ovest"][1] = not gs.rooms[RoomStrings.stanza_rotonda].directions["nord"][1]
+
+        return [{"text": "La stanza improvvisamente inizia a muoversi producendo un rumore fortissimo, o forse sei tu a muoverti e a girare su te stesso, che cosa hai bevuto? Dopo pochi secondi tutto si ferma, sei estremamente disorientato."}]

@@ -13,10 +13,10 @@ class Room:
     name: ClassVar[str] = ""
     visited: bool = False
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": "",
-        "est": "",
-        "sud": "",
-        "ovest": ""
+        "nord": ("", False),
+        "est": ("", False),
+        "sud": ("", False),
+        "ovest": ("", False)
     })
 
     def floor_items(self, gs: GameState) -> str:
@@ -39,6 +39,12 @@ class Room:
 @dataclass
 class StanzaVuota(Room):
     name: ClassVar[str] = RoomStrings.stanza_vuota
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": (RoomStrings.stanza_leve, False),
+        "est": ("", False),
+        "sud": ("", False),
+        "ovest": ("", False)
+    })
 
     def describe(self, gs: GameState) -> str:
         if not self.visited:
@@ -52,6 +58,12 @@ class StanzaVuota(Room):
 @dataclass
 class StanzaLeve(Room):
     name: ClassVar[str] = RoomStrings.stanza_leve
+    directions: Dict[str, str] = field(default_factory=lambda: {
+        "nord": (RoomStrings.stanza_rotonda, False),
+        "est": (RoomStrings.biblioteca, False),
+        "sud": (RoomStrings.stanza_vuota, True),
+        "ovest": (RoomStrings.stanza_del_mercante, False)
+    })
 
     def describe(self, gs: GameState) -> str:
         if not self.visited:
@@ -67,7 +79,7 @@ class StanzaRotonda(Room):
     directions: Dict[str, str] = field(default_factory=lambda: {
         "nord": "",
         "est": "",
-        "sud": RoomStrings.stanza_leve,
+        "sud": (RoomStrings.stanza_leve, True),
         "ovest": ""
     })
 
@@ -84,7 +96,7 @@ class StanzaDelMercante(Room):
     name: ClassVar[str] = RoomStrings.stanza_del_mercante
     directions: Dict[str, str] = field(default_factory=lambda: {
         "nord": "",
-        "est": RoomStrings.stanza_leve,
+        "est": (RoomStrings.stanza_leve, True),
         "sud": "",
         "ovest": ""
     })
@@ -104,7 +116,7 @@ class Biblioteca(Room):
         "nord": "",
         "est": "",
         "sud": "",
-        "ovest": RoomStrings.stanza_leve
+        "ovest": (RoomStrings.stanza_leve, True)
     })
 
     def describe(self, gs: GameState) -> str:

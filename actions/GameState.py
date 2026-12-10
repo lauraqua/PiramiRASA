@@ -75,6 +75,10 @@ class GameState:
 
         with open(save_path, "r") as f:
             return GameState(json.load(f))
+        
+    def save_exists(self, sender_id: str, save_name: str) -> bool:
+        save_path = SAVES_FOLDER / sender_id / f"{save_name}.json"
+        return save_path.exists()
 
     @property
     def inventory(self):
@@ -109,6 +113,12 @@ class GameState:
             return [{"text": "Sicuro di aver scritto correttamente l'oggetto da prendere?"}]
 
         return self.entities[item].add_to_inventory()
+    
+    def drop_item(self, item: str):
+        if item not in self.entities: 
+            return [{"text": "Sicuro di aver scritto correttamente l'oggetto da lasciare?"}]
+
+        return self.entities[item].drop(self.player_position)
 
     def interact(self, obj1: str = "", obj2: str = ""):
         if obj1 not in self.entities or self.entities[obj1].position not in [self.player_position, StrEnum.inventario] or not self.entities[obj1].visible:
@@ -130,9 +140,12 @@ class GameState:
             return [{"text": EnumMsg.errore_direzione}]
 
         dst_room = self.rooms[self.player_position].directions[direction]
-        if dst_room == "":
+        if dst_room[0] == "":
             return [{"text": "In quella direzione non vedo porte, vuoi provare ad attraversare i muri come i fantasmi?"}]
+        
+        if dst_room[1] == False:
+            return [{"text": f"La porta a {direction} è serrata, devi trovare un qualche modo per aprirla"}]
 
-        self.player_position = dst_room
-        return [{"text": f"Vai a {direction}."}] + self.rooms[dst_room].describe(self)
+        self.player_position = dst_room[0]
+        return [{"text": f"Vai a {direction}."}] + self.rooms[dst_room[0]].describe(self)
         

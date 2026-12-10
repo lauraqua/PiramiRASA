@@ -16,16 +16,16 @@ class ActionIniziaGioco(Action):
             domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
 
         gs = GameState(json.loads(tracker.get_slot("game_state")))
+        
+        buttons = [{"payload": '/carica_gioco{"slot":"0"}', "title": "Ricomincia da zero"}]
+        for i in range(1, 4):
+            if gs.save_exists(tracker.sender_id, f"{i}"):
+                buttons.append({"payload": f'/carica_gioco{{"slot":"{i}"}}', "title": f"Slot {i}"})
 
         dispatcher.utter_message(text="Ciao! Questo è PiramiRASA e io sarò la tua guida.")
         dispatcher.utter_message(
             text="Seleziona il salvataggio",
-            buttons=[
-                {"payload": '/carica_gioco{"slot":"0"}', "title": "Ricomincia da zero"},
-                {"payload": '/carica_gioco{"slot":"1"}', "title": "Slot 1"},
-                {"payload": '/carica_gioco{"slot":"2"}', "title": "Slot 2"},
-                {"payload": '/carica_gioco{"slot":"3"}', "title": "Slot 3"}
-            ],
+            buttons=buttons,
             button_type="vertical"
         )
 
@@ -199,4 +199,30 @@ class ActionVai(Action):
                 dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
         
         return [SlotSet("game_state", gs.toJSON())]
-                        
+
+
+class ActionLascia(Action):
+    def name(self) -> Text:
+        return "action_lascia"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+
+        gs = GameState(json.loads(tracker.get_slot("game_state")))
+
+        objects = [
+            e["value"].lower().strip()
+            for e in tracker.latest_message.get("entities", [])
+            if e["entity"] == "oggetto"
+        ]
+
+        if len(objects) == 0:
+            dispatcher.utter_message(text=EnumMsg.errore_lascia)
+            dispatcher.utter_message(json_message={"audio": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/audio/FAAAH.mp3"})
+
+        for obj in objects:
+            for msg in gs.drop_item(obj):
+                dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
+
+        return [SlotSet("game_state", gs.toJSON())]

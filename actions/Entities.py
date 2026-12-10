@@ -32,6 +32,13 @@ class Entity:
         self.position = StrEnum.inventario
         return [{"text": f"Hai raccolto {self.name}, ora è nel tuo inventario."}]
 
+    def drop(self, new_position: str):
+        if self.position != StrEnum.inventario:
+            return [{"text": f"Non hai {self.name} nell'inventario!"}]
+
+        self.position = new_position
+        return [{"text": f"Hai lasciato {self.name} nella {new_position}."}]
+
     def interact(self, gs: GameState, entity: str|None) -> str|None: return None
 
 
@@ -174,7 +181,7 @@ class Porta(Entity):
         
         self.open = True
         gs.entities[StrEnum.mattone].remove()
-        gs.rooms[RoomStrings.stanza_vuota].directions["nord"] = RoomStrings.stanza_leve
+        gs.rooms[RoomStrings.stanza_vuota].directions["nord"][1] = True
         
         return [{"text": "Carichi con tutta la forza che hai e lanci il mattone contro la porta. Il legno cede e la porta si apre!"}]
 
@@ -229,9 +236,9 @@ class LevaBlu(Entity):
         return [{"text": f"Una {self.name}"}]
 
     def interact(self, gs: GameState, entity: str|None) -> str:
-        gs.rooms[RoomStrings.stanza_leve].directions["nord"] = RoomStrings.stanza_rotonda
-        gs.rooms[RoomStrings.stanza_leve].directions["est"] = RoomStrings.biblioteca
-        gs.rooms[RoomStrings.stanza_leve].directions["ovest"] = RoomStrings.stanza_del_mercante
+        gs.rooms[RoomStrings.stanza_leve].directions["nord"][1] = True
+        gs.rooms[RoomStrings.stanza_leve].directions["est"][1] = True
+        gs.rooms[RoomStrings.stanza_leve].directions["ovest"][1] = True
 
         return [{"text": "La leva ha aperto una grande porta di fronte a te e le 2 laterali"}]
 

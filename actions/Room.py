@@ -100,7 +100,7 @@ class StanzaDelMercante(Room):
 class Biblioteca(Room):
     name: ClassVar[str] = RoomStrings.biblioteca
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": ("", False),
+        "nord": (RoomStrings.stanza_dei_giochi, True),
         "est": ("", False),
         "sud": ("", False),
         "ovest": (RoomStrings.stanza_leve, True)
@@ -120,17 +120,16 @@ class StanzaDeiGiochi(Room):
     directions: Dict[str, str] = field(default_factory=lambda: {
         "nord": ("", False),
         "est": ("", False),
-        "sud": ("", False),
+        "sud": (RoomStrings.biblioteca, True),
         "ovest": ("", False)
     })
 
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return [{"text": ""}]
+            return [{"text": "Ti trovi davanti una stanza che fa invidia ai migliori casinò come Monte Carlo e Las Vegas, forse è la prima stanza adeguatamente pulita che vedi da quando sei nella piramide. All’interno trovi 3 mummie, Capitan uncino, Gamba di legno e Sgambato, che giocano a dadi con a fianco a loro un posto libero, sembra proprio stessero aspettando te!"}, {"photo": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/stanza_dei_giochi.jpeg"}]
         
-        return [{"text": ""}]
-
+        return [{"text": "Una stanza con un tavolo da poker in cui hai la possibilità di giocare a dadi con alcune mummie"}]
 
 @dataclass
 class StanzaRotonda(Room):
@@ -157,16 +156,19 @@ class SalaDaBagno(Room):
         "nord": ("", False),
         "est": ("", False),
         "sud": ("", False),
-        "ovest": (RoomStrings.stanza_dei_giochi, True)
+        "ovest": (RoomStrings.stanza_rotonda, True)
     })
 
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return [{"text": ""}]
+            return [{"text": "Senti un cattivissimo odore di acqua stagnante. Noti che c’è una porta chiusa e dei meccanismi che sembrano portare acqua in delle ciotole."}]
         
-        return [{"text": ""}]
-
+        #stato_porta = "{stato_rubino}" if gs.entities[StrEnum.porta_bagno].open else "una porta chiusa blocca il passaggio"
+        #stato_rubino =  ", a terra vedi un rubino incastrato" if gs.entites[StrEnum.rubino].position == RoomStrings.stanza_dei_giochi
+        return [{"text": "Un bagno maleodorante"}]
+        # ,{stato_porta}
+        
 
 @dataclass
 class StanzaDeiGatti(Room):
@@ -181,9 +183,9 @@ class StanzaDeiGatti(Room):
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return [{"text": ""}]
+            return [{"text": "Gatti, gatti e ancora gatti! Questa deve essere per forza la stanza più importante, dato che è piena di queste creature divine, giusto? Nel muro in fondo alla stanza ci sono delle scritte particolari."}]
         
-        return [{"text": ""}]
+        return [{"text": "Una stanza piena di gatti e una scritta sul muro"}]
 
 
 @dataclass
@@ -192,16 +194,16 @@ class StanzaDiReclusione(Room):
     directions: Dict[str, str] = field(default_factory=lambda: {
         "nord": ("", False),
         "est": ("", False),
-        "sud": ("", False),
+        "sud": (RoomStrings.stanza_dei_gatti, False),
         "ovest": ("", False)
     })
 
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return [{"text": ""}]
+            return [{"text": "Sei entrato in una stanza quadrata e senti subito un mormorio proveniente da un angolo della camera. Ti avvicini e vedi che c'è una mummia accovacciata che guarda tutto intorno alla stanza; seguendo il suo sguardo noti che in tutti i muri e nel soffitto ci sono scritti dei “7”. Avendo ormai capito che la mummia matta continuerà a ripetere solamente “Sette…sette…sette…” e ignorare la tua presenza, decidi che forse la cosa migliore da fare in questa stanza è uscire."}]
         
-        return [{"text": ""}]
+        return [{"text": "Una stanza quandrata con molti sette dipinti sul muro e una mummia in un angolo"}]
 
 
 @dataclass
@@ -217,6 +219,6 @@ class StanzaDelSarcofago(Room):
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return [{"text": ""}]
+            return [{"text": "La prima cosa che noti appena entri è l'atmosfera tetra che circonda il grandissimo sarcofago di Penensetensetep Aanu aperto al centro della stanza. Avvicinandoti un po' noti che nel muro dietro il sarcofago c'è un enorme portone dorato, con ogni tipo di pietra preziosa incastonata e un meccanismo che lo tiene chiuso. Ispezionandolo meglio, vedi che c'è un buco per inserire una chiave."}]
         
-        return [{"text": ""}]
+        return [{"text": "Una stanza con un enorme sarcofago aperto nel centro, in fondo c'è un'enorme porta dorata con una serratura e un meccanismo"}]

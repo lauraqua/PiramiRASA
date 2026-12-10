@@ -14,3 +14,6 @@ class EnumMsg:
     errore_direzione = "Non ho capito in quale direzione ti vuoi muovere. Riprova."
     errore_interagisci = "Non ho capito con quali oggetti vuoi interagire. Riprova."
     errore_prendi = "Non ho capito cosa vuoi prendere. Che vuoi prendermi in giro?"
+    gioco_salvato = "Gioco salvato con successo nello slot {}!"
+    gioco_caricato = "Slot {} caricato con successo!"
+    gioco_azzerato = "Gioco azzerato con successo!"

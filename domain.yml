@@ -21,12 +21,15 @@ intents:
   #- usa
   - vai
   - chi_sono
+  - salva_gioco
+  - carica_gioco
 
 entities: 
   - stanza
   - oggetto
   - personaggio
   - direzione
+  - slot
 
 slots:
   game_state:
@@ -49,3 +52,5 @@ actions:
   - action_prendi
   - action_lascia
   - action_info
+  - action_salva_gioco
+  - action_carica_gioco

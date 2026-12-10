@@ -4,11 +4,9 @@ from rasa_sdk.events import SlotSet
 from rasa_sdk.executor import CollectingDispatcher
 import json
 from .GameState import GameState
-from .strings import StrEnum, EnumMsg
+from .strings import EnumMsg
+
     
-from .Room import Room, StanzaVuota, StanzaLeve
-
-
 class ActionIniziaGioco(Action):
     def name(self) -> Text:
         return "action_inizia_gioco"
@@ -19,13 +17,81 @@ class ActionIniziaGioco(Action):
 
         gs = GameState(json.loads(tracker.get_slot("game_state")))
 
-        if gs.isGameStarted():
-            gs = GameState()
-
         dispatcher.utter_message(text="Ciao! Questo è PiramiRASA e io sarò la tua guida.")
-        for msg in gs.move():
-            dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
-        dispatcher.utter_message(json_message={"audio": "https://samplelib.com/mp3/sample-3s.mp3"})
+        dispatcher.utter_message(
+            text="Seleziona il salvataggio",
+            buttons=[
+                {"payload": '/carica_gioco{"slot":"0"}', "title": "Ricomincia da zero"},
+                {"payload": '/carica_gioco{"slot":"1"}', "title": "Slot 1"},
+                {"payload": '/carica_gioco{"slot":"2"}', "title": "Slot 2"},
+                {"payload": '/carica_gioco{"slot":"3"}', "title": "Slot 3"}
+            ],
+            button_type="vertical"
+        )
+
+        return [SlotSet("game_state", gs.toJSON())]
+
+    
+class ActionCaricaGioco(Action):
+    def name(self) -> Text:
+        return "action_carica_gioco"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+
+        gs = GameState(json.loads(tracker.get_slot("game_state")))
+        
+        entities = tracker.latest_message.get("entities", [])
+        slot = None
+
+        for blob in entities:
+            if blob["entity"] in ["slot"]:
+                slot = blob["value"].lower().strip()
+
+        if slot is not None:
+            if slot == "0":
+                gs = GameState()
+                dispatcher.utter_message(text=EnumMsg.gioco_azzerato)
+            else:
+                gs = GameState.load(tracker.sender_id, slot)
+                dispatcher.utter_message(text=EnumMsg.gioco_caricato.format(slot))
+            for msg in gs.get_description():
+                dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
+
+        return [SlotSet("game_state", gs.toJSON())]
+
+    
+class ActionSalvaGioco(Action):
+    def name(self) -> Text:
+        return "action_salva_gioco"
+
+    def run(self, dispatcher: CollectingDispatcher,
+            tracker: Tracker,
+            domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
+
+        gs = GameState(json.loads(tracker.get_slot("game_state")))
+
+        entities = tracker.latest_message.get("entities", [])
+        slot = None
+        
+        for blob in entities:
+            if blob["entity"] in ["slot"]:
+                slot = blob["value"].lower().strip()
+
+        if slot is None:
+            dispatcher.utter_message(
+                text="Seleziona lo slot dove salvare il gioco",
+                buttons=[
+                    {"payload": '/salva_gioco{"slot":"1"}', "title": "Slot 1"},
+                    {"payload": '/salva_gioco{"slot":"2"}', "title": "Slot 2"},
+                    {"payload": '/salva_gioco{"slot":"3"}', "title": "Slot 3"}
+                ],
+                button_type="vertical"
+            )
+        else:
+            gs.save(tracker.sender_id, slot)
+            dispatcher.utter_message(text=EnumMsg.gioco_salvato.format(slot))
 
         return [SlotSet("game_state", gs.toJSON())]
     
@@ -71,12 +137,11 @@ class ActionPrendi(Action):
 
         if len(objects) == 0:
             dispatcher.utter_message(text=EnumMsg.errore_prendi)
-            dispatcher.utter_message(json_message={"audio": "https://github.com/lauraqua/PiramiRASA/blob/main/media/audio/FAAAH.mp3?raw=true"})
+            dispatcher.utter_message(json_message={"audio": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/audio/FAAAH.mp3"})
 
         for obj in objects:
             for msg in gs.pick_item(obj):
                 dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
-
 
         return [SlotSet("game_state", gs.toJSON())]
 
@@ -99,7 +164,7 @@ class ActionInteragisci(Action):
 
         if len(objects) == 0 or len(objects) > 2:
             dispatcher.utter_message(text=EnumMsg.errore_interagisci)
-            dispatcher.utter_message(json_message={"audio": "https://github.com/lauraqua/PiramiRASA/blob/main/media/audio/FAAAH.mp3"})
+            dispatcher.utter_message(json_message={"audio": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/audio/FAAAH.mp3"})
         else:
             obj1 = objects[0] if len(objects) > 0 else None
             obj2 = objects[1] if len(objects) > 1 else None

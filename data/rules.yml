@@ -12,6 +12,16 @@ rules:
   - intent: saluta
   - action: action_inizia_gioco
 
+- rule: Salva il gioco
+  steps:
+  - intent: salva_gioco
+  - action: action_salva_gioco
+
+- rule: Carica il gioco
+  steps:
+  - intent: carica_gioco
+  - action: action_carica_gioco
+
 - rule: Mostra l'aiuto
   steps:
   - intent: aiuto

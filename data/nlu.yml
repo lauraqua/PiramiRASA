@@ -13,6 +13,15 @@ nlu:
     - eccomi
     - start
 
+- intent: salva_gioco
+  examples: |
+    - salva
+    - chiudi gioco
+    - termina
+    - exit
+    - mi sono stufato
+    - è tardi
+
 - intent: chi_sono
   examples: |
     - chi sono?

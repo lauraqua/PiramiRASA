@@ -3,11 +3,13 @@ import json
 from .strings import StrEnum, RoomStrings, EnumMsg
 from .Entities import Entity, Chiave, Cassa, Mattone, Porta, Biglietto
 from .Room import Room, StanzaVuota, StanzaLeve
+from pathlib import Path
+
+SAVES_FOLDER = Path("saves")
 
 class GameState:
     def __init__(self, dictionary = {}):
-        # "room1"
-        self.player_position: str = ""
+        self.player_position: str = RoomStrings.stanza_vuota
 
         self.entities: dict[str, Entity] = {
             StrEnum.chiave: Chiave(),
@@ -40,14 +42,35 @@ class GameState:
     def toJSON(self):
         return json.dumps(self, default=lambda o: o.__dict__)
 
-    def isGameStarted(self):
-        return self.player_position != ""
+    def save(self, sender_id: str, save_name: str):
+        if not SAVES_FOLDER.exists():
+            SAVES_FOLDER.mkdir()
+
+        user_folder = SAVES_FOLDER / sender_id
+
+        if not user_folder.exists():
+            user_folder.mkdir()
+
+        gs_json = self.toJSON()
+
+        with open(user_folder / f"{save_name}.json", "w") as f:
+            f.write(gs_json)
+        
+    def load(sender_id: str, save_name: str) -> GameState:
+        save_path = SAVES_FOLDER / sender_id / f"{save_name}.json"
+        if not save_path.exists():
+            gs = GameState()
+            gs.save(sender_id, save_name)
+            return gs
+
+        with open(save_path, "r") as f:
+            return GameState(json.load(f))
 
     @property
     def inventory(self):
         return [obj.name for obj in self.entities.values() if obj.position == StrEnum.inventario]
 
-    def get_description(self, item: str|None):
+    def get_description(self, item: str|None = None):
         if item == None:
             return self.rooms[self.player_position].describe(self) + [{"text": str(self.inventory)}]
 
@@ -78,10 +101,6 @@ class GameState:
         return [{"text": f"'{obj1}' e '{obj2}' non possono essere combinati assieme."}]
 
     def move(self, direction: str = ""):
-        if self.player_position == "":
-            self.player_position = RoomStrings.stanza_vuota
-            return self.rooms[RoomStrings.stanza_vuota].describe(self)
-
         if direction not in ["nord", "est", "sud", "ovest"]:
             return [{"text": EnumMsg.errore_direzione}]
 

@@ -19,7 +19,6 @@ class EntityEnum(str, Enum):
     papiro_1 = "papiro 1"
     papiro_2 = "papiro 2"
     stivaletti = "stivaletti"
-    chiave_bagno = "chiave bagno"
     # Stanza 3
     vaso_1 = "vaso 1"
     vaso_2 = "vaso 2"

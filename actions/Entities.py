@@ -258,12 +258,188 @@ class Mercante(Entity):
 @dataclass
 class Scala(Entity):
     name: ClassVar[str] = EntityEnum.scala
-    pickable: bool = False
+    pickable: bool = False # bisogna prima comprarla
     position: str = RoomEnum.stanza_del_mercante
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Una scala di pochi gradini, utile per raggiungere scaffali alti"}]
 
+
+@dataclass
+class Papiro1(Entity):
+    name: ClassVar[str] = EntityEnum.papiro_1
+    pickable: bool = False # bisogna prima comprarlo
+    position: str = RoomEnum.stanza_del_mercante
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Un papiro arrotolato"}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        if EntityEnum.papiro_1 in EntityEnum.inventario:
+            return [{"text": "Spesso ripeto sottovoce\n che si deve vivere di ricordi solo\n quando mi sono rimasti pochi giorni.\nQuello che è passato\nè come se non ci fosse mai stato.\nIl passato è un laccio che\nstringe la gola alla mia mente\ne toglie energie per affrontare il mio presente.\nIl passato è solo fumo\ndi chi non ha vissuto.\nQuello che ho già visto\nnon conta più niente.\nIl passato ed il futuro\nnon sono realtà ma solo effimere illusioni.\nDevo liberarmi del tempo\ne vivere il presente giacché non esiste altro tempo\nche questo meraviglioso istante"}]
+
+
+@dataclass
+class Papiro2(Entity):
+    name: ClassVar[str] = EntityEnum.papiro_2
+    pickable: bool = False  # bisogna prima comprarlo
+    position: str = RoomEnum.stanza_del_mercante
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Un papiro arrotolato"}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        if EntityEnum.papiro_1 in EntityEnum.inventario:
+            return [{"text": "Tre: Numero formato da tre unità, il terzo della serie naturale dei numeri, successivo al due (in cifre arabe 3, nella numerazione romana III). Il tre è uno dei più importanti e diffusi numeri sacri, che nelle religioni politeistiche spesso porta alla formazione di triadi divine. Sull'origine di tale carattere sono state formulate varie ipotesi, ma nessuna appare di validità universale."}]
+
+
+@dataclass
+class Stivaletti(Entity):
+    name: ClassVar[str] = EntityEnum.stivaletti
+    pickable: bool = False  # bisogna prima comprarlo
+    position: str = RoomEnum.stanza_del_mercante
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Stivaletti con paillette"}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        # L'idea è che se abbiamo le vite, quando cadi da bagno e stanza dei gatti ti toglie una vita
+        return [{"text": "Hai indossato gli stivaletti"}]
+
+@dataclass
+class Chiave_bagno(Entity):
+    name: ClassVar[str] = EntityEnum.chiave
+    pickable: bool = False  # bisogna prima comprarla
+    position: str = RoomEnum.stanza_del_mercante
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "La chiave del bagno"}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+          return [{"text": ""}]
+         
+         
+# Stanza 3
+@dataclass
+class Vaso1(Entity):
+    name: ClassVar[str] = EntityEnum.vaso_1
+    pickable: bool = False
+    position: str = RoomEnum.biblioteca
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Un vaso pieno di un liquido torbido e maleodorante"}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        # da aggiungere la perdita di vita
+        return [{"text": "Pessima idea bere un liquido che probabilmente è lì da anni, appena lo ingoi senti un dolore atroce allo stomaco. Perdi 2 vite."}]
+        
+@dataclass
+class Vaso2(Entity):
+    name: ClassVar[str] = EntityEnum.vaso_2
+    pickable: bool = False
+    position: str = RoomEnum.biblioteca
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Un vaso pieno di un liquido torbido e maleodorante"}]
+
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        # da aggiungere stato di ubriachezza
+        return [{"text": "Che strano questa roba ha proprio il sapore di tequila, bevi l'intero vaso in un sorso solo e che sorpresa sei ubriaco!"}]
+        
+@dataclass
+class Vaso3(Entity):
+    name: ClassVar[str] = EntityEnum.vaso_3
+    pickable: bool = False
+    position: str = RoomEnum.biblioteca
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Un vaso pieno di un liquido torbido e maleodorante"}]
+   
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        # da aggiungere slot inventario
+        return [{"text": "Che schifo il sapore di spinaci! Però ora ti senti un po' più forte. E' stato aggiunto +1 kg di spazio nell'inventario."}]
+        
+         
+@dataclass
+class Vaso4(Entity):
+    name: ClassVar[str] = EntityEnum.vaso_4
+    pickable: bool = False
+    position: str = RoomEnum.biblioteca
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Un vaso pieno di un liquido torbido e maleodorante"}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        gs.reset()
+        return [{"text": "Dopo aver bevuto la cosa con il sapore più terribile che tu abbia mai provato, perdi i tuoi sensi e cadi a peso morto. Game Over!"}]
+        
+@dataclass
+class Vaso5(Entity):
+    name: ClassVar[str] = EntityEnum.vaso_5
+    pickable: bool = False
+    position: str = RoomEnum.biblioteca
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Un vaso pieno di un liquido torbido e maleodorante"}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        return [{"text": "Ti è andata bene (o male), questa è solo acqua."}]
+
+
+@dataclass
+class PezzoAffresco(Entity):
+    name: ClassVar[str] = EntityEnum.pezzo_affresco
+    pickable: bool = False  # bisogna prima utilizzare la scala
+    position: str = RoomEnum.biblioteca
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Sembra parte di un quadro, come se fosse stato tolto dal suo posto originale."}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        if EntityEnum.pezzo_affresco in EntityEnum.inventario and gs.player_position == RoomEnum.stanza_dei_gatti:
+            gs.rooms[RoomEnum.stanza_dei_gatti].directions["nord"][1] = True
+            return  [{"text": "Il pezzo entra precisamente nel buco presente nel muro, si è aperta una porta nel muro a nord."}]
+    
+# Stanza 4
+@dataclass
+class CapitanUncino(Entity):
+    name: ClassVar[str] = EntityEnum.capitan_uncino
+    pickable: bool = False
+    position: str = RoomEnum.stanza_dei_giochi
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Giovane su, vieni a sederti con noi e a giocare un po'."}]
+    
+@dataclass
+class GambaDiLegno(Entity):
+    name: ClassVar[str] = EntityEnum.gamba_di_legno
+    pickable: bool = False
+    position: str = RoomEnum.stanza_dei_giochi
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Smettila di fissare la mia gamba mancante e siediti su quella maledetta sedia."}]
+    
+@dataclass
+class Sgambato(Entity):
+    name: ClassVar[str] = EntityEnum.sgambato
+    pickable: bool = False
+    position: str = RoomEnum.stanza_dei_giochi
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "he-hey ciao, ci mancherebbe il quarto, se hai voglia di sederti e giocare un po' sei il benvenuto."}]
+
+@dataclass
+class Dadi(Entity):
+    name: ClassVar[str] = EntityEnum.dadi
+    pickable: bool = False
+    position: str = RoomEnum.stanza_dei_giochi
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Dadi, uno dei più antichi giochi del mondo. Le regole sono semplici: a turno ogni giocatore tira 2 dadi, se la loro somma è 7 ha vinto."}]
+    
+    #def interact(self, gs: GameState, entity: str|None) -> str:
+        # diceGame()
+    
 # Stanza 5
 @dataclass
 class Pulsante(Entity):
@@ -280,3 +456,95 @@ class Pulsante(Entity):
         gs.rooms[RoomEnum.stanza_rotonda].directions["ovest"][1] = not gs.rooms[RoomEnum.stanza_rotonda].directions["nord"][1]
 
         return [{"text": "La stanza improvvisamente inizia a muoversi producendo un rumore fortissimo, o forse sei tu a muoverti e a girare su te stesso, che cosa hai bevuto? Dopo pochi secondi tutto si ferma, sei estremamente disorientato."}]
+
+# Stanza 6
+@dataclass
+class Rubino(Entity):
+    name: ClassVar[str] = EntityEnum.rubino
+    pickable: bool = True
+    position: str = RoomEnum.sala_da_bagno
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Un rubino incastonato a terra, come ci sarà finito lì?"}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        gs.player_position = RoomEnum.stanza_dei_giochi
+        return [{"text": "Il pavimento crolla causando rumore fortissimo, una volta ripreso dalla caduta ti guardi intorno e... sei nella stanza dei giochi con le mummie che ti fissano."}]
+    
+class PortaBagno(Entity):
+    name: ClassVar[str] = EntityEnum.porta
+    pickable: bool = False
+    position: str = RoomEnum.sala_da_bagno
+    open: bool = False
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Una lurida porta chiusa, sicuro di volerla aprire?"}]
+    
+    def apri_porta_chiave(self, gs: GameState):
+        if self.open:
+            return [{"text": f"La {self.name} è stata già aperta!"}]
+        
+        if gs.entities[EntityEnum.chiave].position != EntityEnum.inventario:
+            return [{"text": f"Quale {EntityEnum.chiave}?"}]
+
+        self.open = True
+        gs.entities[EntityEnum.rubino] = Rubino()
+        del gs.entities[EntityEnum.chiave]
+
+        return [{"text": "Temerario devo dire. Apri la porta del bagno con la relativa chiave,  spalanchi la porta e ti arriva una vampata di un odore terribile, sopravvissuto a questo probabilmente sarai immortale. Apri la porta e vedi lerciume ovunque, ma sul pavimento qualcosa sembra brillare… ma che ci fa un rubino qui dentro?"}]
+        
+        
+# Stanza 7
+class Gatto(Entity):
+    name: ClassVar[str] = EntityEnum.gatto
+    pickable: bool = False
+    position: str = RoomEnum.stanza_dei_gatti
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Ti avvicini a uno tra le decine di gatti presenti nella stanza, lo guardi negli occhi e lui guarda te. E' un normale gatto."}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        return [{"text": "Accarezzi il gatto e ti fa le fusa"}]
+    
+class Enigma(Entity):
+    name: ClassVar[str] = EntityEnum.enigma
+    pickable: bool = False
+    position: str = RoomEnum.stanza_dei_gatti
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Sul muro è presente un enigma: 'A + C = D, A x B = C, C - B = B, A x 4 = D ; La prima lettera è il primo numero' Cavolo sembrano proprio dei geroglifici!"}]
+    
+# Stanza 8
+class Pazzo(Entity):
+    name: ClassVar[str] = EntityEnum.pazzo
+    pickable: bool = False
+    position: str = RoomEnum.stanza_di_reclusione
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Ti avvicini e vedi che c'è una mummia accovacciata che guarda tutto intorno alla stanza; seguendo il suo sguardo noti che in tutti i muri e nel soffitto ci sono scritti dei “7”."}]
+    
+class ScrittaMuro(Entity):
+    name: ClassVar[str] = EntityEnum.scritta_muro
+    pickable: bool = False
+    position: str = RoomEnum.stanza_di_reclusione
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Sul muro sono presenti 7 di ogni dimensione e di colore rosso intenso, chissà con quale strano inchiostro ha scirtto il pazzo🤔."}]
+
+# Stanza 9
+class Sarcofago(Entity):
+    name: ClassVar[str] = EntityEnum.sarcofago
+    pickable: bool = False
+    position: str = RoomEnum.stanza_del_sarcofago
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Vedi un grande sarcofago al centro della stanza, con il coperchio appoggiato al lato."}]
+
+class PortaDorata(Entity):
+    name: ClassVar[str] = EntityEnum.sarcofago
+    pickable: bool = False
+    position: str = RoomEnum.stanza_del_sarcofago
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "enorme portone dorato, con ogni tipo di pietra preziosa incastonata e un meccanismo che lo tiene chiuso. Ispezionandolo meglio, vedi che c’è un buco per inserire una combinazione di 4 numeri, quale sarà mai..."}]
+

@@ -33,7 +33,20 @@ class Room:
         if description[-1] != ".":
             description = ""
 
-        return description
+        return {"text": description}
+
+    def directions_description(self, gs: GameState) -> str:
+        description = ""
+
+        for direction, (room, visible) in gs.rooms[gs.player_position].directions.items():
+            if room and gs.rooms[room].visited and visible:
+                description += "A " + direction + " vedi la *" + room + "*.\n"
+
+        return {"text": description, "parse_mode": "Markdown"}
+    
+    def describe(self, gs: GameState) -> str:
+        return [self.floor_items(gs), self.directions_description(gs)]
+
 
 
 @dataclass
@@ -52,7 +65,7 @@ class StanzaVuota(Room):
             return [{"text": "Ti trovi in una stanza buia e polverosa, nell'oscurità noti un oggetto luccicante e uno ingombrante, sono una chiave e una cassa."}]
             
         stato_cassa = "aperta" if gs.entities[EntityEnum.cassa].open else "chiusa"
-        return [{"text": f"Ti trovi in una stanza buia e polverosa ed è presente una cassa {stato_cassa}. {self.floor_items(gs)}"}]
+        return [{"text": f"Ti trovi in una stanza buia e polverosa ed è presente una cassa {stato_cassa}."}] + super().describe(gs)
 
 
 @dataclass
@@ -75,7 +88,7 @@ class StanzaLeve(Room):
             self.visited = True
             return [{"text": "Ti trovi nella polverosa stanza delle leve, completamente vuota se non fosse per le 3 Leve che vedi di fronte a te, una a sinistra Rossa, una centrale Blu e una a destra Gialla."}]
         
-        return [{"text": "Una stanza vuota con 3 leve: una Leva Rossa, una Leva Blu e una Leva Gialla"}]
+        return [{"text": "Una stanza vuota con 3 leve: una Leva Rossa, una Leva Blu e una Leva Gialla"}] + super().describe(gs)
 
 
 @dataclass
@@ -93,7 +106,7 @@ class StanzaDelMercante(Room):
             self.visited = True
             return [{"text": "Vedi una mummia che ti fissa dritto negli occhi… cioè fissa è un parolone, ha solo un occhio che tra l'altro è un rubino. Ma tralasciando i dettagli, lui è un mercante e davanti a sé ha un tavolo con vari oggetti appoggiati e davanti a loro dei prezzi."}, {"photo": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/mummia.jpeg"}]
         
-        return [{"text": "Vedi una mummia con davanti a sé un tavolo adibito a bancarella con in vendita alcuni oggetti."}]
+        return [{"text": "Vedi una mummia con davanti a sé un tavolo adibito a bancarella con in vendita alcuni oggetti."}] + super().describe(gs)
 
 
 @dataclass
@@ -111,7 +124,7 @@ class Biblioteca(Room):
             self.visited = True
             return [{"text": "Sulla destra vedi un'enorme libreria grande tutta la parete e guardando bene sembra che ci sia qualcosa sopra di essa, alla tua sinistra, invece, vedi 5 vasi in fila, chissà cosa contengono?"}]
         
-        return [{"text": "Una stanza con un'enorme libreria con qualcosa sulla cima e 5 vasi."}]
+        return [{"text": "Una stanza con un'enorme libreria con qualcosa sulla cima e 5 vasi."}] + super().describe(gs)
 
     
 @dataclass
@@ -129,7 +142,7 @@ class StanzaDeiGiochi(Room):
             self.visited = True
             return [{"text": "Ti trovi davanti una stanza che fa invidia ai migliori casinò come Monte Carlo e Las Vegas, forse è la prima stanza adeguatamente pulita che vedi da quando sei nella piramide. All’interno trovi 3 mummie, Capitan uncino, Gamba di legno e Sgambato, che giocano a dadi con a fianco a loro un posto libero, sembra proprio stessero aspettando te!"}, {"photo": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/stanza_dei_giochi.jpeg"}]
         
-        return [{"text": "Una stanza con un tavolo da poker in cui hai la possibilità di giocare a dadi con alcune mummie"}]
+        return [{"text": "Una stanza con un tavolo da poker in cui hai la possibilità di giocare a dadi con alcune mummie"}] + super().describe(gs)
 
 @dataclass
 class StanzaRotonda(Room):
@@ -146,7 +159,7 @@ class StanzaRotonda(Room):
             self.visited = True
             return [{"text": "Ti trovi in una stanza rotonda, quasi vuota se non fosse per un vecchio pulsante rosso al centro. Noti due porte, una all'opposto dell'altra e che il pavimento sembra non essere fissato alle pareti ma solo appoggiato."}]
         
-        return [{"text": "Una sala circolare con al centro un pulsante rosso e due porte una opposta all'altra."}]
+        return [{"text": "Una sala circolare con al centro un pulsante rosso e due porte una opposta all'altra."}] + super().describe(gs)
 
 
 @dataclass
@@ -166,7 +179,7 @@ class SalaDaBagno(Room):
         
         #stato_porta = "{stato_rubino}" if gs.entities[StrEnum.porta_bagno].open else "una porta chiusa blocca il passaggio"
         #stato_rubino =  ", a terra vedi un rubino incastrato" if gs.entites[StrEnum.rubino].position == RoomStrings.stanza_dei_giochi
-        return [{"text": "Un bagno maleodorante"}]
+        return [{"text": "Un bagno maleodorante"}] + super().describe(gs)
         # ,{stato_porta}
         
 
@@ -185,7 +198,7 @@ class StanzaDeiGatti(Room):
             self.visited = True
             return [{"text": "Gatti, gatti e ancora gatti! Questa deve essere per forza la stanza più importante, dato che è piena di queste creature divine, giusto? Nel muro in fondo alla stanza ci sono delle scritte particolari."}]
         
-        return [{"text": "Una stanza piena di gatti e una scritta sul muro"}]
+        return [{"text": "Una stanza piena di gatti e una scritta sul muro"}] + super().describe(gs)
 
 
 @dataclass
@@ -203,7 +216,7 @@ class StanzaDiReclusione(Room):
             self.visited = True
             return [{"text": "Sei entrato in una stanza quadrata e senti subito un mormorio proveniente da un angolo della camera. Ti avvicini e vedi che c'è una mummia accovacciata che guarda tutto intorno alla stanza; seguendo il suo sguardo noti che in tutti i muri e nel soffitto ci sono scritti dei “7”. Avendo ormai capito che la mummia matta continuerà a ripetere solamente “Sette…sette…sette…” e ignorare la tua presenza, decidi che forse la cosa migliore da fare in questa stanza è uscire."}]
         
-        return [{"text": "Una stanza quandrata con molti sette dipinti sul muro e una mummia in un angolo"}]
+        return [{"text": "Una stanza quandrata con molti sette dipinti sul muro e una mummia in un angolo"}] + super().describe(gs)
 
 
 @dataclass
@@ -221,4 +234,4 @@ class StanzaDelSarcofago(Room):
             self.visited = True
             return [{"text": "La prima cosa che noti appena entri è l'atmosfera tetra che circonda il grandissimo sarcofago di Penensetensetep Aanu aperto al centro della stanza. Avvicinandoti un po' noti che nel muro dietro il sarcofago c'è un enorme portone dorato, con ogni tipo di pietra preziosa incastonata e un meccanismo che lo tiene chiuso. Ispezionandolo meglio, vedi che c'è un buco per inserire una chiave."}]
         
-        return [{"text": "Una stanza con un enorme sarcofago aperto nel centro, in fondo c'è un'enorme porta dorata con una serratura e un meccanismo"}]
+        return [{"text": "Una stanza con un enorme sarcofago aperto nel centro, in fondo c'è un'enorme porta dorata con una serratura e un meccanismo"}] + super().describe(gs)

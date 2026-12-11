@@ -47,16 +47,16 @@ class EntityEnum(str, Enum):
     porta_dorata = "porta dorata"
 
 class RoomEnum(str, Enum):
-    stanza_vuota = "Stanza Vuota"
-    stanza_leve = "Stanza delle Leve"
+    stanza_vuota = "Stanza vuota"
+    stanza_leve = "Stanza delle leve"
     stanza_del_mercante = "Stanza del Mercante"
     biblioteca = "Biblioteca"
     stanza_dei_giochi = "Stanza dei giochi"
     stanza_rotonda = "Stanza rotonda"
     sala_da_bagno = "Sala da bagno"
     stanza_dei_gatti = "Stanza dei gatti"
-    stanza_di_reclusione = "Stanza di Reclusione"
-    stanza_del_sarcofago = "Stanza del Sarcofago"
+    stanza_di_reclusione = "Stanza di reclusione"
+    stanza_del_sarcofago = "Stanza del sarcofago"
 
 class EnumMsg(str, Enum):
     errore_direzione = "Non ho capito in quale direzione ti vuoi muovere. Riprova."

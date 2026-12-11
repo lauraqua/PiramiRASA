@@ -6,6 +6,20 @@ import json
 from .GameState import GameState
 from .strings import EnumMsg
 
+
+def dispatch_messages(dispatcher: CollectingDispatcher, messages: list):
+    for msg in messages:
+        if "text" in msg:
+            if not msg["text"]:
+                continue
+
+            if msg.keys() == {"text"}:
+                dispatcher.utter_message(text=msg["text"])               
+            else:
+                dispatcher.utter_message(json_message=msg)
+        else:
+            dispatcher.utter_message(json_message=msg)
+
     
 class ActionIniziaGioco(Action):
     def name(self) -> Text:
@@ -56,8 +70,7 @@ class ActionCaricaGioco(Action):
             else:
                 gs = GameState.load(tracker.sender_id, slot)
                 dispatcher.utter_message(text=EnumMsg.gioco_caricato.format(slot))
-            for msg in gs.get_description():
-                dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
+            dispatch_messages(dispatcher, gs.get_description())
 
         return [SlotSet("game_state", gs.toJSON())]
 
@@ -113,8 +126,7 @@ class ActionInfo(Action):
             if blob["entity"] in ["oggetto", "stanza"]:
                 item = blob["value"].lower().strip()
 
-        for msg in gs.get_description(item):
-            dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
+        dispatch_messages(dispatcher, gs.get_description(item))
 
         return [SlotSet("game_state", gs.toJSON())]
 
@@ -140,8 +152,7 @@ class ActionPrendi(Action):
             dispatcher.utter_message(json_message={"audio": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/audio/FAAAH.mp3"})
 
         for obj in objects:
-            for msg in gs.pick_item(obj):
-                dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
+            dispatch_messages(dispatcher, gs.pick_item(obj))
 
         return [SlotSet("game_state", gs.toJSON())]
 
@@ -169,8 +180,7 @@ class ActionInteragisci(Action):
             obj1 = objects[0] if len(objects) > 0 else None
             obj2 = objects[1] if len(objects) > 1 else None
 
-            for msg in gs.interact(obj1, obj2):
-                dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
+            dispatch_messages(dispatcher, gs.interact(obj1, obj2))
 
         return [SlotSet("game_state", gs.toJSON())]
 
@@ -191,13 +201,21 @@ class ActionVai(Action):
             if e["entity"] == "direzione"
         ]
 
-        if len(directions) != 1:
+        rooms = [
+            e["value"].lower().strip()
+            for e in tracker.latest_message.get("entities", [])
+            if e["entity"] == "stanza"
+        ]
+
+        if len(directions) > 1 or len(rooms) > 1:
             dispatcher.utter_message(text=EnumMsg.errore_interagisci)
             dispatcher.utter_message(json_message={"audio": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/audio/FAAAH.mp3"})
         else:
-            for msg in gs.move(directions[0]):
-                dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
-        
+            dir = directions[0] if len(directions) == 1 else None
+            room = rooms[0] if len(rooms) == 1 else None
+
+            dispatch_messages(dispatcher, gs.move(direction=dir, room=room))
+
         return [SlotSet("game_state", gs.toJSON())]
 
 
@@ -222,7 +240,6 @@ class ActionLascia(Action):
             dispatcher.utter_message(json_message={"audio": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/audio/FAAAH.mp3"})
 
         for obj in objects:
-            for msg in gs.drop_item(obj):
-                dispatcher.utter_message(text=msg["text"]) if "text" in msg else dispatcher.utter_message(json_message=msg)
+            dispatch_messages(dispatcher, gs.drop_item(obj))
 
         return [SlotSet("game_state", gs.toJSON())]

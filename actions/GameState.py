@@ -153,17 +153,37 @@ class GameState:
 
         return [{"text": f"'{obj1}' e '{obj2}' non possono essere combinati assieme."}]
 
-    def move(self, direction: str = ""):
-        if direction not in ["nord", "est", "sud", "ovest"]:
+    def move(self, direction: str = "", room: str = ""):
+        if not direction and not room:
             return [{"text": EnumMsg.errore_direzione}]
+        elif direction and direction not in ["nord", "est", "sud", "ovest"]:
+            return [{"text": EnumMsg.errore_direzione}]
+        elif room and room not in [r.value.lower() for r in RoomEnum]:
+            return [{"text": EnumMsg.errore_direzione}]
+        elif direction:
+            dst_room = self.rooms[self.player_position].directions[direction]
+            if room and room != dst_room[0].lower():
+                return [{"text": EnumMsg.errore_direzione}]
+                
+            if not dst_room[0]:
+                return [{"text": "In quella direzione non vedo porte, vuoi provare ad attraversare i muri come i fantasmi?"}]
+            
+            if dst_room[1] == False:
+                if room:
+                    return [{"text": f"La {dir_room} a {direction} è serrata, devi trovare un qualche modo per aprirla"}]
+                return [{"text": f"La porta a {direction} è serrata, devi trovare un qualche modo per aprirla"}]
 
-        dst_room = self.rooms[self.player_position].directions[direction]
-        if dst_room[0] == "":
-            return [{"text": "In quella direzione non vedo porte, vuoi provare ad attraversare i muri come i fantasmi?"}]
-        
-        if dst_room[1] == False:
-            return [{"text": f"La porta a {direction} è serrata, devi trovare un qualche modo per aprirla"}]
-
-        self.player_position = dst_room[0]
-        return [{"text": f"Vai a {direction}."}] + self.rooms[dst_room[0]].describe(self)
-        
+            self.player_position = dst_room[0]
+            if room:
+                return [{"text": f"Vai a {direction} nella {dst_room[0]}."}] + self.rooms[dst_room[0]].describe(self)
+            return [{"text": f"Vai a {direction}."}] + self.rooms[dst_room[0]].describe(self)
+        elif room:
+            for dir, (dir_room, visible) in self.rooms[self.player_position].directions.items():
+                if self.rooms[dir_room].visited and room == dir_room.lower():
+                    if not visible:
+                        return [{"text": f"La {dir_room} a {dir} è serrata, devi trovare un qualche modo per aprirla"}]
+                    
+                    self.player_position = dir_room
+                    return [{"text": f"Vai a {dir} nella {dir_room}."}] + self.rooms[dir_room].describe(self)
+                
+            return [{"text": EnumMsg.errore_direzione}]

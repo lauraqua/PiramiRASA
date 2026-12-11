@@ -74,9 +74,16 @@ nlu:
     - [sud](direzione)
     - [est](direzione)
     - [ovest](direzione)
-    - torna nella [stanza della vergine](stanza)
-    - torna all'[ingresso](stanza)
-    - entra nel [corridoio](stanza)
+    - torna nella [stanza vuota](stanza)
+    - torna alla [stanza delle leve](stanza)
+    - entra nella [stanza del Mercante](stanza)
+    - vai nella [biblioteca](stanza)
+    - vai alla [stanza dei giochi](stanza)
+    - procedi verso la [stanza rotonda](stanza)
+    - dirigiti verso la [sala da bagno](stanza)
+    - muoviti verso la [stanza dei gatti](stanza)
+    - spostati nella [stanza di reclusione](stanza)
+    - andiamo nella [stanza del sarcofago](stanza)
 
 - intent: interagisci
   examples: |

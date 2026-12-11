@@ -10,6 +10,7 @@ SAVES_FOLDER = Path("saves")
 class GameState:
     def __init__(self, dictionary = {}):
         self.player_position: str = RoomEnum.stanza_vuota
+        self.coins: int = 6
 
         self.entities: dict[str, Entity] = {
             # start entities
@@ -22,6 +23,25 @@ class GameState:
             EntityEnum.leva_gialla: LevaGialla(),
             EntityEnum.leva_blu: LevaBlu(),
             EntityEnum.pulsante: Pulsante(),
+            EntityEnum.mercante: Mercante(),
+            EntityEnum.scala: Scala(),
+            EntityEnum.papiro_1: Papiro1(),
+            EntityEnum.papiro_2: Papiro2(),
+            EntityEnum.stivaletti: Stivaletti(),
+            EntityEnum.vaso_1: Vaso1(),
+            EntityEnum.vaso_2: Vaso2(),
+            EntityEnum.vaso_3: Vaso3(),
+            EntityEnum.vaso_4: Vaso4(),
+            EntityEnum.vaso_5: Vaso5(),
+            EntityEnum.capitan_uncino: CapitanUncino(),
+            EntityEnum.gamba_di_legno: GambaDiLegno(),
+            EntityEnum.sgambato: Sgambato(),
+            EntityEnum.dadi: Dadi(),
+            EntityEnum.gatto: Gatto(),
+            EntityEnum.enigma: Enigma(),
+            EntityEnum.scritta_muro: ScrittaMuro(),
+            EntityEnum.sarcofago: Sarcofago(),
+            EntityEnum.porta_dorata: PortaDorata(),
         }
 
         if "entities" in dictionary:
@@ -30,6 +50,10 @@ class GameState:
                 EntityEnum.mattone: Mattone(),
                 EntityEnum.biglietto: Biglietto(),
                 EntityEnum.spada: Spada(),
+                EntityEnum.pezzo_affresco: PezzoAffresco(),
+                EntityEnum.rubino: Rubino(),
+                EntityEnum.pazzo: Pazzo(),
+                EntityEnum.chiave_bagno: ChiaveBagno(),
             })
 
         self.rooms: dict[str, Room] = {
@@ -130,7 +154,7 @@ class GameState:
         if item not in self.entities: 
             return [{"text": "Sicuro di aver scritto correttamente l'oggetto da prendere?"}]
 
-        return self.entities[item].add_to_inventory()
+        return self.entities[item].add_to_inventory(self)
     
     def drop_item(self, item: str):
         if item not in self.entities: 

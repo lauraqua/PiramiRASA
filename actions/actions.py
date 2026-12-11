@@ -9,7 +9,13 @@ from .strings import EnumMsg
 
 def dispatch_messages(dispatcher: CollectingDispatcher, messages: list):
     for msg in messages:
-        if "text" in msg:
+        if "buttons" in msg:
+            dispatcher.utter_message(
+                text=msg.get("text", ""),
+                buttons=msg["buttons"],
+                button_type=msg.get("button_type", "vertical")
+            )
+        elif "text" in msg:
             if not msg["text"]:
                 continue
 

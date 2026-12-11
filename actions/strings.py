@@ -1,11 +1,13 @@
-class StrEnum:
+from enum import Enum
+
+class EntityEnum(str, Enum):
+    inventario = "inventario"
     # Stanza 0
     biglietto = "biglietto"
     chiave = "chiave"
     porta = "porta"
     cassa = "cassa"
     mattone = "mattone"
-    inventario = "inventario"
     # Stanza 1
     leva_rossa = "leva rossa"
     leva_gialla = "leva gialla"
@@ -44,7 +46,7 @@ class StrEnum:
     sarcofago = "sarcofago"
     porta_dorata = "porta dorata"
 
-class RoomStrings:
+class RoomEnum(str, Enum):
     stanza_vuota = "Stanza Vuota"
     stanza_leve = "Stanza delle Leve"
     stanza_del_mercante = "Stanza del Mercante"
@@ -56,7 +58,7 @@ class RoomStrings:
     stanza_di_reclusione = "Stanza di Reclusione"
     stanza_del_sarcofago = "Stanza del Sarcofago"
 
-class EnumMsg:
+class EnumMsg(str, Enum):
     errore_direzione = "Non ho capito in quale direzione ti vuoi muovere. Riprova."
     errore_interagisci = "Non ho capito con quali oggetti vuoi interagire. Riprova."
     errore_prendi = "Non ho capito cosa vuoi prendere. Che vuoi prendermi in giro?"

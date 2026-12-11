@@ -2,7 +2,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from dataclasses import dataclass, field
 from typing import ClassVar, TYPE_CHECKING, Dict
-from .strings import StrEnum, RoomStrings
+from .strings import EntityEnum, RoomEnum
 
 if TYPE_CHECKING:
     from .GameState import GameState
@@ -23,7 +23,7 @@ class Room:
         description = "A terra vedi: "
 
         for entity in gs.entities.values():
-            if entity.pickable and entity.visible and entity.position == self.name:
+            if entity.pickable and entity.position == self.name:
                 description += entity.name + ", "
 
         if description[-2:] == ", ":
@@ -38,9 +38,9 @@ class Room:
 
 @dataclass
 class StanzaVuota(Room):
-    name: ClassVar[str] = RoomStrings.stanza_vuota
+    name: ClassVar[str] = RoomEnum.stanza_vuota
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": (RoomStrings.stanza_leve, False),
+        "nord": (RoomEnum.stanza_leve, False),
         "est": ("", False),
         "sud": ("", False),
         "ovest": ("", False)
@@ -51,25 +51,25 @@ class StanzaVuota(Room):
             self.visited = True
             return [{"text": "Ti trovi in una stanza buia e polverosa, nell'oscurità noti un oggetto luccicante e uno ingombrante, sono una chiave e una cassa."}]
             
-        stato_cassa = "aperta" if gs.entities[StrEnum.cassa].open else "chiusa"
+        stato_cassa = "aperta" if gs.entities[EntityEnum.cassa].open else "chiusa"
         return [{"text": f"Ti trovi in una stanza buia e polverosa ed è presente una cassa {stato_cassa}. {self.floor_items(gs)}"}]
 
 
 @dataclass
 class StanzaLeve(Room):
-    name: ClassVar[str] = RoomStrings.stanza_leve
+    name: ClassVar[str] = RoomEnum.stanza_leve
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": (RoomStrings.stanza_rotonda, False),
-        "est": (RoomStrings.biblioteca, False),
-        "sud": (RoomStrings.stanza_vuota, True),
-        "ovest": (RoomStrings.stanza_del_mercante, False)
+        "nord": (RoomEnum.stanza_rotonda, False),
+        "est": (RoomEnum.biblioteca, False),
+        "sud": (RoomEnum.stanza_vuota, True),
+        "ovest": (RoomEnum.stanza_del_mercante, False)
     })
 
     def describe(self, gs: GameState) -> str:
-        gs.rooms[RoomStrings.stanza_rotonda].directions["nord"][1] = True
-        gs.rooms[RoomStrings.stanza_rotonda].directions["sud"][1] = True
-        gs.rooms[RoomStrings.stanza_rotonda].directions["est"][1] = False
-        gs.rooms[RoomStrings.stanza_rotonda].directions["ovest"][1] = False
+        gs.rooms[RoomEnum.stanza_rotonda].directions["nord"][1] = True
+        gs.rooms[RoomEnum.stanza_rotonda].directions["sud"][1] = True
+        gs.rooms[RoomEnum.stanza_rotonda].directions["est"][1] = False
+        gs.rooms[RoomEnum.stanza_rotonda].directions["ovest"][1] = False
 
         if not self.visited:
             self.visited = True
@@ -80,10 +80,10 @@ class StanzaLeve(Room):
 
 @dataclass
 class StanzaDelMercante(Room):
-    name: ClassVar[str] = RoomStrings.stanza_del_mercante
+    name: ClassVar[str] = RoomEnum.stanza_del_mercante
     directions: Dict[str, str] = field(default_factory=lambda: {
         "nord": ("", False),
-        "est": (RoomStrings.stanza_leve, True),
+        "est": (RoomEnum.stanza_leve, True),
         "sud": ("", False),
         "ovest": ("", False)
     })
@@ -98,12 +98,12 @@ class StanzaDelMercante(Room):
 
 @dataclass
 class Biblioteca(Room):
-    name: ClassVar[str] = RoomStrings.biblioteca
+    name: ClassVar[str] = RoomEnum.biblioteca
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": (RoomStrings.stanza_dei_giochi, True),
+        "nord": (RoomEnum.stanza_dei_giochi, True),
         "est": ("", False),
         "sud": ("", False),
-        "ovest": (RoomStrings.stanza_leve, True)
+        "ovest": (RoomEnum.stanza_leve, True)
     })
 
     def describe(self, gs: GameState) -> str:
@@ -116,11 +116,11 @@ class Biblioteca(Room):
     
 @dataclass
 class StanzaDeiGiochi(Room):
-    name: ClassVar[str] = RoomStrings.stanza_dei_giochi
+    name: ClassVar[str] = RoomEnum.stanza_dei_giochi
     directions: Dict[str, str] = field(default_factory=lambda: {
         "nord": ("", False),
         "est": ("", False),
-        "sud": (RoomStrings.biblioteca, True),
+        "sud": (RoomEnum.biblioteca, True),
         "ovest": ("", False)
     })
 
@@ -133,12 +133,12 @@ class StanzaDeiGiochi(Room):
 
 @dataclass
 class StanzaRotonda(Room):
-    name: ClassVar[str] = RoomStrings.stanza_rotonda
+    name: ClassVar[str] = RoomEnum.stanza_rotonda
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": (RoomStrings.stanza_del_sarcofago, True),
-        "est": (RoomStrings.sala_da_bagno, False),
-        "sud": (RoomStrings.stanza_leve, True),
-        "ovest": (RoomStrings.stanza_dei_gatti, False)
+        "nord": (RoomEnum.stanza_del_sarcofago, True),
+        "est": (RoomEnum.sala_da_bagno, False),
+        "sud": (RoomEnum.stanza_leve, True),
+        "ovest": (RoomEnum.stanza_dei_gatti, False)
     })
 
     def describe(self, gs: GameState) -> str:
@@ -151,12 +151,12 @@ class StanzaRotonda(Room):
 
 @dataclass
 class SalaDaBagno(Room):
-    name: ClassVar[str] = RoomStrings.sala_da_bagno
+    name: ClassVar[str] = RoomEnum.sala_da_bagno
     directions: Dict[str, str] = field(default_factory=lambda: {
         "nord": ("", False),
         "est": ("", False),
         "sud": ("", False),
-        "ovest": (RoomStrings.stanza_rotonda, True)
+        "ovest": (RoomEnum.stanza_rotonda, True)
     })
 
     def describe(self, gs: GameState) -> str:
@@ -172,11 +172,11 @@ class SalaDaBagno(Room):
 
 @dataclass
 class StanzaDeiGatti(Room):
-    name: ClassVar[str] = RoomStrings.stanza_dei_gatti
+    name: ClassVar[str] = RoomEnum.stanza_dei_gatti
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": (RoomStrings.stanza_di_reclusione, False),
-        "est": (RoomStrings.stanza_rotonda, True),
-        "sud": (RoomStrings.stanza_leve, True),
+        "nord": (RoomEnum.stanza_di_reclusione, False),
+        "est": (RoomEnum.stanza_rotonda, True),
+        "sud": (RoomEnum.stanza_leve, True),
         "ovest": ("", False)
     })
 
@@ -190,11 +190,11 @@ class StanzaDeiGatti(Room):
 
 @dataclass
 class StanzaDiReclusione(Room):
-    name: ClassVar[str] = RoomStrings.stanza_di_reclusione
+    name: ClassVar[str] = RoomEnum.stanza_di_reclusione
     directions: Dict[str, str] = field(default_factory=lambda: {
         "nord": ("", False),
         "est": ("", False),
-        "sud": (RoomStrings.stanza_dei_gatti, False),
+        "sud": (RoomEnum.stanza_dei_gatti, False),
         "ovest": ("", False)
     })
 
@@ -208,11 +208,11 @@ class StanzaDiReclusione(Room):
 
 @dataclass
 class StanzaDelSarcofago(Room):
-    name: ClassVar[str] = RoomStrings.stanza_del_sarcofago
+    name: ClassVar[str] = RoomEnum.stanza_del_sarcofago
     directions: Dict[str, str] = field(default_factory=lambda: {
         "nord": ("", False),
         "est": ("", False),
-        "sud": (RoomStrings.stanza_rotonda, False),
+        "sud": (RoomEnum.stanza_rotonda, False),
         "ovest": ("", False)
     })
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 import json
-from .strings import StrEnum, RoomStrings, EnumMsg
+from .strings import EntityEnum, RoomEnum, EnumMsg
 from .Entities import *
 from .Room import *
 from pathlib import Path
@@ -9,44 +9,56 @@ SAVES_FOLDER = Path("saves")
 
 class GameState:
     def __init__(self, dictionary = {}):
-        self.player_position: str = RoomStrings.stanza_vuota
+        self.player_position: str = RoomEnum.stanza_vuota
 
         self.entities: dict[str, Entity] = {
-            StrEnum.chiave: Chiave(),
-            StrEnum.cassa: Cassa(),
-            StrEnum.mattone: Mattone(),
-            StrEnum.porta: Porta(),
-            StrEnum.biglietto: Biglietto(),
-            StrEnum.leva_rossa: LevaRossa(),
-            StrEnum.leva_gialla: LevaGialla(),
-            StrEnum.leva_blu: LevaBlu(),
-            StrEnum.spada: Spada(),
-            StrEnum.pulsante: Pulsante(),
+            # start entities
+            EntityEnum.chiave: Chiave(),
+
+            # always present entities
+            EntityEnum.cassa: Cassa(),
+            EntityEnum.porta: Porta(),
+            EntityEnum.leva_rossa: LevaRossa(),
+            EntityEnum.leva_gialla: LevaGialla(),
+            EntityEnum.leva_blu: LevaBlu(),
+            EntityEnum.pulsante: Pulsante(),
         }
 
+        if "entities" in dictionary:
+            # dynamic entities
+            self.entities.update({
+                EntityEnum.mattone: Mattone(),
+                EntityEnum.biglietto: Biglietto(),
+                EntityEnum.spada: Spada(),
+            })
+
         self.rooms: dict[str, Room] = {
-            RoomStrings.stanza_vuota: StanzaVuota(),
-            RoomStrings.stanza_leve: StanzaLeve(),
-            RoomStrings.stanza_del_mercante: StanzaDelMercante(),
-            RoomStrings.biblioteca: Biblioteca(),
-            RoomStrings.stanza_dei_giochi: StanzaDeiGiochi(),
-            RoomStrings.stanza_rotonda: StanzaRotonda(),
-            RoomStrings.sala_da_bagno: SalaDaBagno(),
-            RoomStrings.stanza_dei_gatti: StanzaDeiGatti(),
-            RoomStrings.stanza_di_reclusione: StanzaDiReclusione(),
-            RoomStrings.stanza_del_sarcofago: StanzaDelSarcofago()
+            RoomEnum.stanza_vuota: StanzaVuota(),
+            RoomEnum.stanza_leve: StanzaLeve(),
+            RoomEnum.stanza_del_mercante: StanzaDelMercante(),
+            RoomEnum.biblioteca: Biblioteca(),
+            RoomEnum.stanza_dei_giochi: StanzaDeiGiochi(),
+            RoomEnum.stanza_rotonda: StanzaRotonda(),
+            RoomEnum.sala_da_bagno: SalaDaBagno(),
+            RoomEnum.stanza_dei_gatti: StanzaDeiGatti(),
+            RoomEnum.stanza_di_reclusione: StanzaDiReclusione(),
+            RoomEnum.stanza_del_sarcofago: StanzaDelSarcofago()
         }
 
         for k, v in dictionary.items():
             if k == "entities":
+                present = []
                 for name, saved in v.items():
-                    if name in self.entities:
+                    if name in [e.value for e in EntityEnum]:
+                        present.append(name)
                         for k, v in saved.items():
                             setattr(self.entities[name], k, v)
 
+                self.entities = {key: self.entities[key] for key in present}
+
             if k == "rooms":
                 for name, saved in v.items():
-                    if name in self.rooms:
+                    if name in [r.value for r in RoomEnum]:
                         for k, v in saved.items():
                             setattr(self.rooms[name], k, v)
             else:
@@ -88,14 +100,13 @@ class GameState:
 
     @property
     def inventory(self):
-        return [obj.name for obj in self.entities.values() if obj.position == StrEnum.inventario]
+        return [obj.name for obj in self.entities.values() if obj.position == EntityEnum.inventario]
 
     def get_inventory_description(self):
         description = "Lo zaino contiene: "
 
         for item in self.inventory:
-            if self.entities[item].visible:
-                description += item + ", "
+            description += item + ", "
 
         if description[-2:] == ", ":
             description = description[:-2] + "."
@@ -110,7 +121,7 @@ class GameState:
         if item == None:
             return self.rooms[self.player_position].describe(self) + [{"text": self.get_inventory_description()}]
 
-        if item not in self.entities or not self.entities[item].visible:
+        if item not in self.entities:
             return [{"text": "Sicuro di aver scritto correttamente l'oggetto da prendere?"}]
 
         return self.entities[item].describe(self)
@@ -128,13 +139,13 @@ class GameState:
         return self.entities[item].drop(self.player_position)
 
     def interact(self, obj1: str = "", obj2: str = ""):
-        if obj1 not in self.entities or self.entities[obj1].position not in [self.player_position, StrEnum.inventario] or not self.entities[obj1].visible:
+        if obj1 not in self.entities or self.entities[obj1].position not in [self.player_position, EntityEnum.inventario]:
             return [{"text": EnumMsg.errore_interagisci}]
 
         response = self.entities[obj1].interact(self, obj2)
         if response: return response
 
-        if obj2 not in self.entities or self.entities[obj1].position not in [self.player_position, StrEnum.inventario] or not self.entities[obj2].visible:
+        if obj2 not in self.entities or self.entities[obj1].position not in [self.player_position, EntityEnum.inventario]:
             return [{"text": EnumMsg.errore_interagisci}]
         
         response = self.entities[obj2].interact(self, obj1)

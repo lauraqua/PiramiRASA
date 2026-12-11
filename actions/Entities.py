@@ -6,13 +6,13 @@ from .strings import StrEnum, RoomStrings
 if TYPE_CHECKING:
     from .GameState import GameState
 
-
 @dataclass
 class Entity:
     name: ClassVar[str] = ""
     pickable: bool = False
     visible: bool = True
     position: str = ""
+    interacted: bool = False
 
     def describe(self, gs: GameState) -> list[dict[str, str]]: return [{"": ""}]
 
@@ -41,7 +41,7 @@ class Entity:
 
     def interact(self, gs: GameState, entity: str|None) -> str|None: return None
 
-
+# Stanza 0
 @dataclass
 class Chiave(Entity):
     name: ClassVar[str] = StrEnum.chiave
@@ -197,7 +197,7 @@ class Porta(Entity):
 
         return None
 
-
+# Stanza 1
 @dataclass
 class LevaRossa(Entity):
     name: ClassVar[str] = StrEnum.leva_rossa
@@ -249,11 +249,48 @@ class Spada(Entity):
     pickable: bool = True
     visible: bool = False
     position: str = RoomStrings.stanza_leve
-
+    breaking: int = 10
+    
     def describe(self, gs: GameState) -> str:
         return [{"text": f'Una spada di legno. Sul manico c\'è inciso il nome "Marco B."'}]
-
     
+    def interact(self, GameState, entity: str|None) -> str:
+        if not entity:
+            return [{"text": f"Tiri un colpo all'aria con la tua fantastica spada"}]
+        elif self.breaking == 0:
+            self.visible = False
+            self.position= ""
+            return [{"text": f"Evidentemente hai usato male la tua spada perché con questo colpo si spezza di netto"}]
+        else:
+            self.breaking -= 1
+            return [{"text": f"Provi a colpire {entity}, ma la spada è poco affilata quindi non arrechi danno"}]
+
+# Stanza 2
+@dataclass
+class Mercante(Entity):
+    name: ClassVar[str] = StrEnum.mercante
+    pickable: bool = False
+    position: str = RoomStrings.stanza_del_mercante
+
+    def describe(self, gs: GameState) -> str:
+        if not self.interacted:
+            self.interacted = True
+            return [{"text": "Oh qual buon vento, non se ne vedono di vivi come te ai giorni d'oggi, devi darmi una mano, come vedi ho perso uno dei miei occhi, vorrei che tu mi aiutassi a cercarlo, io sono sempre bloccato qui, ma tu sembra voglia girare tutta la piramide. Se me lo porterai ti ricompenserò!"}]
+        elif StrEnum.rubino in StrEnum.inventario:
+            [{"text": "Mio dio! Non credo al mio occhio! Il mio rubino! Ti ringrazio infinitamente. Ecco, per ringraziarti, 5 monete, te le sei proprio meritate!"}]
+        else:
+            [{"text": "Ehi sei venuto per comprare qualcosa? Ecco ecco, qui al tavolo c'è tutto ciò di cui potresti aver bisogno"}]
+
+@dataclass
+class Scala(Entity):
+    name: ClassVar[str] = StrEnum.scala
+    pickable: bool = False
+    position: str = RoomStrings.stanza_del_mercante
+
+    def describe(self, gs: GameState) -> str: 
+        return [{"text": "Una scala di pochi gradini, utile per raggiungere scaffali alti"}]
+
+# Stanza 5
 @dataclass
 class Pulsante(Entity):
     name: ClassVar[str] = StrEnum.pulsante

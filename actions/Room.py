@@ -162,7 +162,7 @@ class SalaDaBagno(Room):
     def describe(self, gs: GameState) -> str:
         if not self.visited:
             self.visited = True
-            return [{"text": "Senti un cattivissimo odore di acqua stagnante. Noti che c’è una porta chiusa e dei meccanismi che sembrano portare acqua in delle ciotole."}]
+            return [{"text": "Senti un cattivissimo odore di acqua stagnante. Noti che c'è una porta chiusa e dei meccanismi che sembrano portare acqua in delle ciotole."}]
         
         #stato_porta = "{stato_rubino}" if gs.entities[StrEnum.porta_bagno].open else "una porta chiusa blocca il passaggio"
         #stato_rubino =  ", a terra vedi un rubino incastrato" if gs.entites[StrEnum.rubino].position == RoomStrings.stanza_dei_giochi

@@ -94,7 +94,8 @@ class GameState:
         description = "Lo zaino contiene: "
 
         for item in self.inventory:
-            description += item + ", "
+            if self.entities[item].visible:
+                description += item + ", "
 
         if description[-2:] == ", ":
             description = description[:-2] + "."

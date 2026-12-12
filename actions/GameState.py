@@ -9,52 +9,22 @@ SAVES_FOLDER = Path("saves")
 
 class GameState:
     def __init__(self, dictionary = {}):
-        self.player_position: str = RoomEnum.stanza_vuota
-        self.coins: int = 6
+        self.player_position = dictionary.get("player_position", RoomEnum.stanza_vuota)
+        self.coins = dictionary.get("coins", 6)
 
-        self.entities: dict[str, Entity] = {
-            # start entities
-            EntityEnum.chiave: Chiave(),
+        # Rooms create entities on first visit; here we only rebuild saved ones
+        self.entities: dict[str, Entity] = {}
+        for name, saved in dictionary.get("entities", {}).items():
+            cls = ENTITY_REGISTRY.get(name)
+            
+            # entity no longer exists (old save)
+            if cls is None:
+                continue
 
-            # always present entities
-            EntityEnum.cassa: Cassa(),
-            EntityEnum.porta: Porta(),
-            EntityEnum.leva_rossa: LevaRossa(),
-            EntityEnum.leva_gialla: LevaGialla(),
-            EntityEnum.leva_blu: LevaBlu(),
-            EntityEnum.pulsante: Pulsante(),
-            EntityEnum.mercante: Mercante(),
-            EntityEnum.scala: Scala(),
-            EntityEnum.papiro_1: Papiro1(),
-            EntityEnum.papiro_2: Papiro2(),
-            EntityEnum.stivaletti: Stivaletti(),
-            EntityEnum.vaso_1: Vaso1(),
-            EntityEnum.vaso_2: Vaso2(),
-            EntityEnum.vaso_3: Vaso3(),
-            EntityEnum.vaso_4: Vaso4(),
-            EntityEnum.vaso_5: Vaso5(),
-            EntityEnum.capitan_uncino: CapitanUncino(),
-            EntityEnum.gamba_di_legno: GambaDiLegno(),
-            EntityEnum.sgambato: Sgambato(),
-            EntityEnum.dadi: Dadi(),
-            EntityEnum.gatto: Gatto(),
-            EntityEnum.enigma: Enigma(),
-            EntityEnum.scritta_muro: ScrittaMuro(),
-            EntityEnum.sarcofago: Sarcofago(),
-            EntityEnum.porta_dorata: PortaDorata(),
-        }
-
-        if "entities" in dictionary:
-            # dynamic entities
-            self.entities.update({
-                EntityEnum.mattone: Mattone(),
-                EntityEnum.biglietto: Biglietto(),
-                EntityEnum.spada: Spada(),
-                EntityEnum.pezzo_affresco: PezzoAffresco(),
-                EntityEnum.rubino: Rubino(),
-                EntityEnum.pazzo: Pazzo(),
-                EntityEnum.chiave_bagno: ChiaveBagno(),
-            })
+            entity = cls()
+            for attr, value in saved.items():
+                setattr(entity, attr, value)
+            self.entities[name] = entity
 
         self.rooms: dict[str, Room] = {
             RoomEnum.stanza_vuota: StanzaVuota(),
@@ -68,26 +38,11 @@ class GameState:
             RoomEnum.stanza_di_reclusione: StanzaDiReclusione(),
             RoomEnum.stanza_del_sarcofago: StanzaDelSarcofago()
         }
-
-        for k, v in dictionary.items():
-            if k == "entities":
-                present = []
-                for name, saved in v.items():
-                    if name in [e.value for e in EntityEnum]:
-                        present.append(name)
-                        for k, v in saved.items():
-                            setattr(self.entities[name], k, v)
-
-                self.entities = {key: self.entities[key] for key in present}
-
-            if k == "rooms":
-                for name, saved in v.items():
-                    if name in [r.value for r in RoomEnum]:
-                        for k, v in saved.items():
-                            setattr(self.rooms[name], k, v)
-            else:
-                setattr(self, k, v)
-
+        for name, saved in dictionary.get("rooms", {}).items():
+            if name in self.rooms:
+                for attr, value in saved.items():
+                    setattr(self.rooms[name], attr, value)
+                    
     def toJSON(self):
         return json.dumps(self, default=lambda o: o.__dict__)
 
@@ -139,11 +94,21 @@ class GameState:
         if description[-1] != ".":
             description = "Lo zaino è vuoto!"
 
-        return description
+
+        return [{"text": description}]
+
+    def get_remaining_coins(self):
+        if self.coins == 0:
+            response = "Non hai più monete."
+        elif self.coins == 1:
+            response = "Hai 1 moneta."
+        else:
+            response = f"Hai {self.coins} monete."
+        return [{"text": response}]
     
     def get_description(self, item: str|None = None):
         if item == None:
-            return self.rooms[self.player_position].describe(self) + [{"text": self.get_inventory_description()}]
+            return self.rooms[self.player_position].describe(self) + self.get_inventory_description() + self.get_remaining_coins()
 
         if item not in self.entities:
             return [{"text": "Sicuro di aver scritto correttamente l'oggetto da prendere?"}]

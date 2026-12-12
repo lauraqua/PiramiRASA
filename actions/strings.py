@@ -35,6 +35,7 @@ class EntityEnum(str, Enum):
     # Stanza 5
     pulsante = "pulsante"
     # Stanza 6
+    porta_bagno = "porta bagno"
     rubino = "rubino"
     # Stanza 7
     gatto = "gatto"

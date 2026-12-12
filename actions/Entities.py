@@ -6,6 +6,8 @@ from .strings import EntityEnum, RoomEnum
 if TYPE_CHECKING:
     from .GameState import GameState
 
+ENTITY_REGISTRY: dict[str, type[Entity]] = {}
+
 @dataclass
 class Entity:
     name: ClassVar[str] = ""
@@ -13,6 +15,11 @@ class Entity:
     position: str = ""
     interacted: bool = False
     price: int = 0
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        if cls.name:
+            ENTITY_REGISTRY[cls.name] = cls
 
     def describe(self, gs: GameState) -> list[dict[str, str]]: return [{"": ""}]
 
@@ -29,7 +36,14 @@ class Entity:
             gs.coins -= self.price
             self.pickable = True
             self.position = EntityEnum.inventario
-            return [{"text": f"Hai comprato {self.name} per {self.price} monete, ora è nel tuo inventario."}] 
+            response = f"Hai comprato {self.name} per {self.price} monete, ora è nel tuo inventario."
+            if gs.coins == 0:
+                response += " Non hai più monete."
+            elif gs.coins == 1:
+                response += " Hai ancora 1 moneta."
+            else:
+                response += f" Hai ancora {gs.coins} monete."
+            return [{"text": response}]
         
         self.position = EntityEnum.inventario
         return [{"text": f"Hai raccolto {self.name}, ora è nel tuo inventario."}]
@@ -272,11 +286,11 @@ class Mercante(Entity):
         else:
             msg =  [{"text": f"Ehi vedo che hai ben {gs.coins} monete, sei venuto per comprare qualcosa? Ecco ecco, qui al tavolo c'è tutto ciò di cui potresti aver bisogno"}]
             shop_items = [
-            (EntityEnum.scala, "Prendi scala"),
-            (EntityEnum.papiro_1, "Prendi papiro 1"),
-            (EntityEnum.papiro_2, "Prendi papiro 2"),
-            (EntityEnum.stivaletti, "Prendi stivaletti"),
-            (EntityEnum.chiave_bagno, "Prendi chiave bagno"),
+            (EntityEnum.scala, f"Prendi scala ({gs.entities[EntityEnum.scala].price} monete)"),
+            (EntityEnum.papiro_1, f"Prendi papiro 1 ({gs.entities[EntityEnum.scala].price} monete)"),
+            (EntityEnum.papiro_2, f"Prendi papiro 2 ({gs.entities[EntityEnum.scala].price} monete)"),
+            (EntityEnum.stivaletti, f"Prendi stivaletti ({gs.entities[EntityEnum.scala].price} monete)"),
+            (EntityEnum.chiave_bagno, f"Prendi chiave bagno ({gs.entities[EntityEnum.scala].price} monete)"),
             ]
             
             buttons = []
@@ -385,8 +399,9 @@ class Vaso1(Entity):
             self.interacted = True
             return [{"text": "Pessima idea bere un liquido che probabilmente è lì da anni, appena lo ingoi senti un dolore atroce allo stomaco. Perdi 2 vite."}]
         else:
-            return [{"text": "Il vaso vuoto e ancorato a terra, che vuoi farci?"}]
-        
+            return [{"text": "Il vaso vuoto è ancorato a terra, che vuoi farci?"}]
+
+ 
 @dataclass
 class Vaso2(Entity):
     name: ClassVar[str] = EntityEnum.vaso_2
@@ -406,8 +421,9 @@ class Vaso2(Entity):
             self.interacted = True
             return [{"text": "Che strano questa roba ha proprio il sapore di tequila, bevi l'intero vaso in un sorso solo e che sorpresa sei ubriaco!"}]
         else:
-            return [{"text": "Il vaso vuoto e ancorato a terra, che vuoi farci?"}]
+            return [{"text": "Il vaso vuoto è ancorato a terra, che vuoi farci?"}]
         
+
 @dataclass
 class Vaso3(Entity):
     name: ClassVar[str] = EntityEnum.vaso_3
@@ -428,7 +444,7 @@ class Vaso3(Entity):
             self.interacted = True
             return [{"text": "Che schifo il sapore di spinaci! Però ora ti senti un po' più forte. E' stato aggiunto +1 kg di spazio nell'inventario."}]
         else:
-            return [{"text": "Il vaso vuoto e ancorato a terra, che vuoi farci?"}]
+            return [{"text": "Il vaso vuoto è ancorato a terra, che vuoi farci?"}]
         
          
 @dataclass
@@ -450,9 +466,9 @@ class Vaso4(Entity):
             gs.reset()
             return [{"text": "Dopo aver bevuto la cosa con il sapore più terribile che tu abbia mai provato, perdi i tuoi sensi e cadi a peso morto. Game Over!"}]
         else:
-            return [{"text": "Il vaso vuoto eancorato a terra, che vuoi farci?"}]
+            return [{"text": "Il vaso vuoto è ancorato a terra, che vuoi farci?"}]
         
-        
+
 @dataclass
 class Vaso5(Entity):
     name: ClassVar[str] = EntityEnum.vaso_5
@@ -471,7 +487,7 @@ class Vaso5(Entity):
             self.interacted = True
             return [{"text": "Ti è andata bene (o male), questa è solo acqua."}]
         else:
-            return [{"text": "Il vaso vuoto eancorato a terra, che vuoi farci?"}]
+            return [{"text": "Il vaso vuoto è ancorato a terra, che vuoi farci?"}]
 
 
 @dataclass
@@ -570,7 +586,7 @@ class Rubino(Entity):
     
 @dataclass
 class PortaBagno(Entity):
-    name: ClassVar[str] = EntityEnum.porta
+    name: ClassVar[str] = EntityEnum.porta_bagno
     pickable: bool = False
     position: str = RoomEnum.sala_da_bagno
     open: bool = False

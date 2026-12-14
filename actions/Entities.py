@@ -2,7 +2,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar, TYPE_CHECKING
 from .strings import EntityEnum, RoomEnum
-
+import random
 if TYPE_CHECKING:
     from .GameState import GameState
 
@@ -546,12 +546,38 @@ class Dadi(Entity):
     name: ClassVar[str] = EntityEnum.dadi
     pickable: bool = False
     position: str = RoomEnum.stanza_dei_giochi
+    interacted: bool = False
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Dadi, uno dei più antichi giochi del mondo. Le regole sono semplici: a turno ogni giocatore tira 2 dadi, se la loro somma è 7 ha vinto."}]
     
-    #def interact(self, gs: GameState, entity: str|None) -> str:
-        # diceGame()
+    def interact(self, gs: GameState, entity: str | None) -> list[dict]:
+        if (gs.coins < 1): return[{"text": "Non hai abbastanza *Monete* per giocare", "parse_mode": "Markdown"}]
+        gs.coins -= 1
+        winnerName: str = ""
+
+        opponentDice1: int = random.randrange(8)
+        opponentDice2: int = random.randrange(8)
+            
+        playerDice1: int = random.randrange(8)
+        playerDice2: int = random.randrange(8)
+        return_lst = [{"text":f"Hai tirato {playerDice1} e {playerDice2}"}, {"text": f"Capitan Uncino ha tirato {opponentDice1} e {opponentDice2}"}]
+
+        #pareggio
+        if playerDice1 + playerDice2 == 7 and opponentDice1 + opponentDice2 == 7:
+            return return_lst + [{"text": "Sgambato: Pareggio! Nessuno vince."}] + self.interact(self, gs)
+        #vince il player
+        elif (playerDice1 + playerDice2 == 7):
+            gs.coins += 2
+            winnerName = "lo Straniero"                  
+        #vince l'avversario
+        elif (opponentDice1 + opponentDice2 == 7):
+            winnerName = "Capitan Uncino"
+        else:
+            return return_lst + [{"text": "Nessuno ha fatto 7! Ritirate."}] + self.interact(self, gs)
+            
+        return return_lst + [{"text": f"Sgambato: Il vincitore è {winnerName}"}]
+
     
 # Stanza 5
 @dataclass

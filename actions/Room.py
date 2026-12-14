@@ -27,9 +27,9 @@ class Room:
             if entity.position == self.name:
                 price = gs.entities[entity.name].price
                 if price == 1:
-                    description += f"{entity.name}({price} moneta), "
+                    description += f"{entity.name} ({price} moneta), "
                 elif price > 1:
-                    description += f"{entity.name}({price} monete), "
+                    description += f"{entity.name} ({price} monete), "
                 else:
                     description += f"{entity.name}, "
 
@@ -156,6 +156,7 @@ class Biblioteca(Room):
             gs.entities[EntityEnum.vaso_3] = Vaso3()
             gs.entities[EntityEnum.vaso_4] = Vaso4()
             gs.entities[EntityEnum.vaso_5] = Vaso5()
+            gs.entities[EntityEnum.pezzo_affresco] = PezzoAffresco()
 
             return [{"text": "Sulla destra vedi un'enorme libreria grande tutta la parete e guardando bene sembra che ci sia qualcosa sopra di essa, alla tua sinistra, invece, vedi 5 vasi in fila, chissà cosa contengono?"}] + super().describe(gs)
         

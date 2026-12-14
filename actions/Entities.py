@@ -15,6 +15,7 @@ class Entity:
     position: str = ""
     interacted: bool = False
     price: int = 0
+    weight: int = 0
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -33,20 +34,31 @@ class Entity:
         if self.price > 0 and self.position == RoomEnum.stanza_del_mercante:
             if gs.coins < self.price:
                 return [{"text": f"Non hai abbastanza monete per comprare {self.name} (costa {self.price}, ne hai {gs.coins})."}]
+
+            if gs.get_remaining_inventory_weight() - self.weight < 0:
+                response = f"Hai comprato {self.name} per {self.price} monete, ma non hai spazio nel tuo inventario, quindi per ora rimane qui."
+            else:
+                self.position = EntityEnum.inventario
+                response = f"Hai comprato {self.name} per {self.price} monete, ora è nel tuo inventario."
+
             gs.coins -= self.price
             self.pickable = True
-            self.position = EntityEnum.inventario
-            response = f"Hai comprato {self.name} per {self.price} monete, ora è nel tuo inventario."
+            self.price = 0
+
             if gs.coins == 0:
                 response += " Non hai più monete."
             elif gs.coins == 1:
                 response += " Hai ancora 1 moneta."
             else:
                 response += f" Hai ancora {gs.coins} monete."
-            return [{"text": response}]
+        else: 
+            if gs.get_remaining_inventory_weight() - self.weight < 0:
+                response = f"Non hai spazio nel tuo inventario, vieni a riprendertelo quando lo avrai liberato."
+            else:
+                self.position = EntityEnum.inventario
+                response = f"Hai raccolto {self.name}, ora è nel tuo inventario."
         
-        self.position = EntityEnum.inventario
-        return [{"text": f"Hai raccolto {self.name}, ora è nel tuo inventario."}]
+        return [{"text": response}]
         
 
     def drop(self, new_position: str):
@@ -64,6 +76,7 @@ class Chiave(Entity):
     name: ClassVar[str] = EntityEnum.chiave
     pickable: bool = True
     position: str = RoomEnum.stanza_vuota
+    weight: int = 1
 
     def describe(self, gs: GameState) -> str:
         if self.position == EntityEnum.inventario:
@@ -120,6 +133,7 @@ class Mattone(Entity):
     name: ClassVar[str] = EntityEnum.mattone
     pickable: bool = True
     position: str = RoomEnum.stanza_vuota
+    weight: int = 3
 
     def describe(self, gs: GameState) -> str:
         return [{"text": "Un mattone."}]
@@ -130,16 +144,17 @@ class Biglietto(Entity):
     name: ClassVar[str] = EntityEnum.biglietto
     pickable: bool = True
     position: str = RoomEnum.stanza_vuota
+    weight: int = 1
 
     def describe(self, gs: GameState) -> str:
-        return [{"photo": "https://github.com/lauraqua/PiramiRASA/blob/main/media/image/bigliettino.jpeg?raw=true"}]
-
+        return [{"text": "Un biglietto."}]
 
     def interact(self, gs: GameState, entity: str|None) -> str:
         if self.position != EntityEnum.inventario:
             return [{"text": f"Quale {self.name}?"}]
 
-        return self.describe(gs)
+        del gs.entities[EntityEnum.biglietto]
+        return [{"photo": "https://github.com/lauraqua/PiramiRASA/blob/main/media/image/bigliettino.jpeg?raw=true"}]
     
 
 @dataclass
@@ -249,6 +264,7 @@ class Spada(Entity):
     pickable: bool = True
     position: str = RoomEnum.stanza_leve
     breaking: int = 10
+    weight: int = 2
     
     def describe(self, gs: GameState) -> str:
         return [{"text": f'Una spada di legno. Sul manico c\'è inciso il nome "Marco B."'}]
@@ -284,38 +300,39 @@ class Mercante(Entity):
         elif not gs.coins:
             return [{"text": "Straniero, vedo che non hai monete con te, sei per caso venuto per rubare qualcosa? Se è così te la dovrai vedere con me!"}]
         else:
-            msg =  [{"text": f"Ehi vedo che hai ben {gs.coins} monete, sei venuto per comprare qualcosa? Ecco ecco, qui al tavolo c'è tutto ciò di cui potresti aver bisogno"}]
+            if gs.coins == 0:
+                msg = f"Ehi vedo che non hai monete"
+            elif gs.coins == 1:
+                msg = f"Ehi vedo che hai 1 moneta"
+            else:
+                msg = f"Ehi vedo che hai *ben* {gs.coins} monete"
+            msg += ", sei venuto per comprare qualcosa? Ecco ecco, qui al tavolo c'è tutto ciò di cui potresti aver bisogno"
             shop_items = [
-            (EntityEnum.scala, f"Prendi scala ({gs.entities[EntityEnum.scala].price} monete)"),
-            (EntityEnum.papiro_1, f"Prendi papiro 1 ({gs.entities[EntityEnum.scala].price} monete)"),
-            (EntityEnum.papiro_2, f"Prendi papiro 2 ({gs.entities[EntityEnum.scala].price} monete)"),
-            (EntityEnum.stivaletti, f"Prendi stivaletti ({gs.entities[EntityEnum.scala].price} monete)"),
-            (EntityEnum.chiave_bagno, f"Prendi chiave bagno ({gs.entities[EntityEnum.scala].price} monete)"),
+                (EntityEnum.scala, f"Scala ({gs.entities[EntityEnum.scala].price} monete)"),
+                (EntityEnum.papiro_1, f"Papiro 1 ({gs.entities[EntityEnum.scala].price} monete)"),
+                (EntityEnum.papiro_2, f"Papiro 2 ({gs.entities[EntityEnum.scala].price} monete)"),
+                (EntityEnum.stivaletti, f"Stivaletti ({gs.entities[EntityEnum.scala].price} monete)"),
+                (EntityEnum.chiave_bagno, f"Chiave bagno ({gs.entities[EntityEnum.scala].price} monete)"),
             ]
-            
-            buttons = []
+
+            items = []
             for item_enum, label in shop_items:
                 if item_enum in gs.entities and gs.entities[item_enum].position == RoomEnum.stanza_del_mercante:
-                    buttons.append({
-                        "payload": f'/compra{{"oggetto":"{item_enum.value}"}}',
-                        "title": label
-                    })
+                    items += [{"text": label}]
 
-            if not buttons:
-                return msg + [{"text": "Hai già comprato tutto quello che avevo sul tavolo!"}]
+            if not items:
+                return [{"text": msg, "parse_mode": "Markdown"}] + [{"text": "Hai già comprato tutto quello che avevo sul tavolo!"}]
 
-            return msg + [{
-                "text": f"Ehi sei venuto per comprare qualcosa? (Monete: {gs.coins}) Ecco ecco, qui al tavolo c'è tutto ciò di cui potresti aver bisogno:",
-                "buttons": buttons,
-                "button_type": "reply"
-            }]       
+            return [{"text": msg, "parse_mode": "Markdown"}] + items
 
+        
 @dataclass
 class Scala(Entity):
     name: ClassVar[str] = EntityEnum.scala
     pickable: bool = True # bisogna prima comprarla
     position: str = RoomEnum.stanza_del_mercante
     price: int = 3
+    weight: int = 3
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Una scala di pochi gradini, utile per raggiungere scaffali alti"}]
@@ -327,12 +344,14 @@ class Papiro1(Entity):
     pickable: bool = True # bisogna prima comprarlo
     position: str = RoomEnum.stanza_del_mercante
     price: int = 1
+    weight: int = 1
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Un papiro arrotolato"}]
     
     def interact(self, gs: GameState, entity: str|None) -> str:
         if EntityEnum.papiro_1 in EntityEnum.inventario:
+            del gs.entities[EntityEnum.papiro_1]
             return [{"text": "Spesso ripeto sottovoce\n che si deve vivere di ricordi solo\n quando mi sono rimasti pochi giorni.\nQuello che è passato\nè come se non ci fosse mai stato.\nIl passato è un laccio che\nstringe la gola alla mia mente\ne toglie energie per affrontare il mio presente.\nIl passato è solo fumo\ndi chi non ha vissuto.\nQuello che ho già visto\nnon conta più niente.\nIl passato ed il futuro\nnon sono realtà ma solo effimere illusioni.\nDevo liberarmi del tempo\ne vivere il presente giacché non esiste altro tempo\nche questo meraviglioso istante"}]
 
 
@@ -342,12 +361,14 @@ class Papiro2(Entity):
     pickable: bool = True  # bisogna prima comprarlo
     position: str = RoomEnum.stanza_del_mercante
     price: int = 1
+    weight: int = 1
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Un papiro arrotolato"}]
     
     def interact(self, gs: GameState, entity: str|None) -> str:
-        if EntityEnum.papiro_1 in EntityEnum.inventario:
+        if EntityEnum.papiro_2 in EntityEnum.inventario:
+            del gs.entities[EntityEnum.papiro_2]
             return [{"text": "Tre: Numero formato da tre unità, il terzo della serie naturale dei numeri, successivo al due (in cifre arabe 3, nella numerazione romana III). Il tre è uno dei più importanti e diffusi numeri sacri, che nelle religioni politeistiche spesso porta alla formazione di triadi divine. Sull'origine di tale carattere sono state formulate varie ipotesi, ma nessuna appare di validità universale."}]
 
 
@@ -365,12 +386,14 @@ class Stivaletti(Entity):
         # L'idea è che se abbiamo le vite, quando cadi da bagno e stanza dei gatti ti toglie una vita
         return [{"text": "Hai indossato gli stivaletti"}]
 
+
 @dataclass
 class ChiaveBagno(Entity):
     name: ClassVar[str] = EntityEnum.chiave_bagno
     pickable: bool = True  # bisogna prima comprarla
     position: str = RoomEnum.stanza_del_mercante
     price: int = 1
+    weight: int = 1
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "La chiave del bagno"}]
@@ -495,6 +518,7 @@ class PezzoAffresco(Entity):
     name: ClassVar[str] = EntityEnum.pezzo_affresco
     pickable: bool = False  # bisogna prima utilizzare la scala
     position: str = RoomEnum.biblioteca
+    weight: int = 1
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Sembra parte di un quadro, come se fosse stato tolto dal suo posto originale."}]
@@ -503,6 +527,21 @@ class PezzoAffresco(Entity):
         if EntityEnum.pezzo_affresco in EntityEnum.inventario and gs.player_position == RoomEnum.stanza_dei_gatti:
             gs.rooms[RoomEnum.stanza_dei_gatti].directions["nord"][1] = True
             return  [{"text": "Il pezzo entra precisamente nel buco presente nel muro, si è aperta una porta nel muro a nord."}]
+
+    def add_to_inventory(self, gs: GameState):
+        if not self.pickable and gs.entities[EntityEnum.scala].position != RoomEnum.biblioteca:
+            return [{"text": f"Non puoi prendere {self.name}"}]
+
+        if self.position == EntityEnum.inventario:
+            return [{"text": f"Hai già {self.name} nell'inventario."}]
+        
+        if gs.get_remaining_inventory_weight() - self.weight < 0:
+            response = f"Non hai spazio nel tuo inventario, vieni a riprendertelo quando lo avrai liberato."
+        else:
+            self.position = EntityEnum.inventario
+            response = f"Hai raccolto {self.name}, ora è nel tuo inventario."
+        
+        return [{"text": response}]
     
 # Stanza 4
 @dataclass
@@ -612,6 +651,7 @@ class Rubino(Entity):
     name: ClassVar[str] = EntityEnum.rubino
     pickable: bool = True
     position: str = RoomEnum.sala_da_bagno
+    weight: int = 1
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Un rubino incastonato a terra, come ci sarà finito lì?"}]
@@ -656,7 +696,8 @@ class Gatto(Entity):
     
     def interact(self, gs: GameState, entity: str|None) -> str:
         return [{"text": "Accarezzi il gatto e ti fa le fusa"}]
-    
+
+
 @dataclass
 class Enigma(Entity):
     name: ClassVar[str] = EntityEnum.enigma
@@ -665,7 +706,8 @@ class Enigma(Entity):
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Sul muro è presente un enigma: 'A + C = D, A x B = C, C - B = B, A x 4 = D ; La prima lettera è il primo numero' Cavolo sembrano proprio dei geroglifici!"}]
-    
+
+
 # Stanza 8
 @dataclass
 class Pazzo(Entity):
@@ -689,6 +731,7 @@ class ScrittaMuro(Entity):
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Sul muro sono presenti 7 di ogni dimensione e di colore rosso intenso, chissà con quale strano inchiostro ha scirtto il pazzo🤔."}]
 
+
 # Stanza 9
 @dataclass
 class Sarcofago(Entity):
@@ -698,6 +741,7 @@ class Sarcofago(Entity):
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Vedi un grande sarcofago al centro della stanza, con il coperchio appoggiato al lato."}]
+
 
 @dataclass
 class PortaDorata(Entity):

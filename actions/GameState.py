@@ -6,6 +6,7 @@ from .Room import *
 from pathlib import Path
 
 SAVES_FOLDER = Path("saves")
+MAX_INVENTORY_WEIGHT = 10
 
 class GameState:
     def __init__(self, dictionary = {}):
@@ -82,6 +83,16 @@ class GameState:
     def inventory(self):
         return [obj.name for obj in self.entities.values() if obj.position == EntityEnum.inventario]
 
+    def get_inventory_weight(self):
+        weight = 0
+        for item in self.inventory:
+            weight += self.entities[item].weight
+
+        return weight
+
+    def get_remaining_inventory_weight(self):
+        return MAX_INVENTORY_WEIGHT - self.get_inventory_weight()
+
     def get_inventory_description(self):
         description = "Lo zaino contiene: "
 
@@ -93,8 +104,9 @@ class GameState:
 
         # check if items have been added
         if description[-1] != ".":
-            description = "Lo zaino è vuoto!"
-
+            description = f"Lo zaino è vuoto! (Spazio rimanente: {self.get_remaining_inventory_weight()})"
+        else:
+            description += f" (Spazio rimanente: {self.get_remaining_inventory_weight()})"
 
         return [{"text": description}]
 

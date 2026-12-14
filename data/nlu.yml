@@ -140,11 +140,7 @@ nlu:
     - parla con il [mercante](oggetto)
     - interagisci con il [mercante](oggetto)
     - dai il [rubino](oggetto) al [mercante](oggetto)
-    - compra la [scala](oggetto)
-    - compra [papiro 1](oggetto)
     - acquista [papiro 2](oggetto)
-    - compra gli [stivaletti](oggetto)
-    - compra la [chiave](oggetto)
     - leggi [papiro 1](oggetto)
     - usa [papiro 2](oggetto)
     - usa gli [stivaletti](oggetto)
@@ -168,6 +164,11 @@ nlu:
     - apri il [sarcofago](oggetto)
     - apri la [porta dorata](oggetto)
     - interagisci con la [porta dorata](oggetto)
+    - bevi dal [vaso 1](oggetto)
+    - bevi il [vaso 2](oggetto)
+    - dissetati con il [vaso 3](oggetto)
+    - trangugia il [vaso 4](oggetto)
+    - slurpa il [vaso 5](oggetto)
 
 - intent: prendi
   examples: |
@@ -181,6 +182,10 @@ nlu:
     - prendo il [rubino](oggetto)
     - afferra la [scala](oggetto)
     - raccogli l'[ampolla](oggetto)
+    - compra la [scala](oggetto)
+    - compra [papiro 1](oggetto)
+    - compra gli [stivaletti](oggetto)
+    - compra la [chiave](oggetto)
 
 - intent: lascia
   examples: |

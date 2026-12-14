@@ -11,6 +11,7 @@ class GameState:
     def __init__(self, dictionary = {}):
         self.player_position = dictionary.get("player_position", RoomEnum.stanza_vuota)
         self.coins = dictionary.get("coins", 6)
+        self.rem_drunk_msg = 0
 
         # Rooms create entities on first visit; here we only rebuild saved ones
         self.entities: dict[str, Entity] = {}

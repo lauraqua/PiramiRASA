@@ -589,10 +589,20 @@ class Pulsante(Entity):
         return [{"text": 'Un pulsante rosso.'}]
 
     def interact(self, gs: GameState, entity: str|None) -> str:
-        gs.rooms[RoomEnum.stanza_rotonda].directions["nord"][1] = gs.rooms[RoomEnum.stanza_rotonda].directions["est"][1]
-        gs.rooms[RoomEnum.stanza_rotonda].directions["sud"][1] = gs.rooms[RoomEnum.stanza_rotonda].directions["est"][1]
-        gs.rooms[RoomEnum.stanza_rotonda].directions["est"][1] = not gs.rooms[RoomEnum.stanza_rotonda].directions["nord"][1]
-        gs.rooms[RoomEnum.stanza_rotonda].directions["ovest"][1] = not gs.rooms[RoomEnum.stanza_rotonda].directions["nord"][1]
+        if gs.rooms[RoomEnum.stanza_rotonda].directions["nord"] == "":
+            gs.rooms[RoomEnum.stanza_rotonda].directions = {
+                "nord": (RoomEnum.stanza_del_sarcofago, True),
+                "est": ("", False),
+                "sud": (RoomEnum.stanza_leve, True),
+                "ovest": ("", False)
+            }
+        else:
+            gs.rooms[RoomEnum.stanza_rotonda].directions = {
+                "nord": ("", False),
+                "est": (RoomEnum.sala_da_bagno, True),
+                "sud": ("", False),
+                "ovest": (RoomEnum.stanza_dei_gatti, True)
+            }
 
         return [{"text": "La stanza improvvisamente inizia a muoversi producendo un rumore fortissimo, o forse sei tu a muoverti e a girare su te stesso, che cosa hai bevuto? Dopo pochi secondi tutto si ferma, sei estremamente disorientato."}]
 

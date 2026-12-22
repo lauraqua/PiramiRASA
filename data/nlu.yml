@@ -12,6 +12,15 @@ nlu:
     - voglio giocare
     - eccomi
     - start
+    - carica
+    - carica partita
+    - gioca
+    - carica salvataggio
+    - riprendi partita
+    - voglio iniziare
+    - yo
+    - partita
+#    - yomino ingiustamente rimosso :(
 
 - intent: salva_gioco
   examples: |
@@ -169,6 +178,10 @@ nlu:
     - dissetati con il [vaso 3](oggetto)
     - trangugia il [vaso 4](oggetto)
     - slurpa il [vaso 5](oggetto)
+    - apri la [porta bagno](oggetto)
+    - sfonda la [porta bagno](oggetto)
+    - sblocca la [porta dorata](oggetto)
+    - forza la [porta dorata](oggetto)
 
 - intent: prendi
   examples: |
@@ -220,3 +233,7 @@ nlu:
     - non ho capito
     - mai
     - neanche per sogno
+
+# - intent: inserisci_codice
+#   examples: |
+#     - 

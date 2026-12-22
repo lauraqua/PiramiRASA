@@ -23,6 +23,7 @@ intents:
   - chi_sono
   - salva_gioco
   - carica_gioco
+#  - inserisci_codice
 
 entities: 
   - stanza
@@ -37,6 +38,10 @@ slots:
     mappings:
       - type: custom
     initial_value: '{}'
+#   pin:
+#     type: text
+#     mappings:
+#       - type: custom
 
 responses:
   utter_aiuto:
@@ -54,3 +59,4 @@ actions:
   - action_info
   - action_salva_gioco
   - action_carica_gioco
+  - action_inserisci_codice

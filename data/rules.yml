@@ -47,6 +47,12 @@ rules:
   - intent: interagisci
   - action: action_interagisci
 
+# - rule: Inserisci codice
+#   steps:
+#   - intent: inserisci_codice
+#   - collect: pin
+#   - action: action_inserisci_codice
+
 - rule: Raccogli oggetto
   steps:
   - intent: prendi

@@ -6,13 +6,13 @@ from .Room import *
 from pathlib import Path
 
 SAVES_FOLDER = Path("saves")
-MAX_INVENTORY_WEIGHT = 10
 
 class GameState:
     def __init__(self, dictionary = {}):
         self.player_position = dictionary.get("player_position", RoomEnum.stanza_vuota)
         self.coins = dictionary.get("coins", 6)
         self.rem_drunk_msg = 0
+        self.max_inventory_weight = 10
 
         # Rooms create entities on first visit; here we only rebuild saved ones
         self.entities: dict[str, Entity] = {}
@@ -91,7 +91,7 @@ class GameState:
         return weight
 
     def get_remaining_inventory_weight(self):
-        return MAX_INVENTORY_WEIGHT - self.get_inventory_weight()
+        return self.max_inventory_weight - self.get_inventory_weight()
 
     def get_inventory_description(self):
         description = "Lo zaino contiene: "
@@ -185,7 +185,7 @@ class GameState:
             return [{"text": f"Vai a {direction}."}] + self.rooms[dst_room[0]].describe(self)
         elif room:
             for dir, (dir_room, visible) in self.rooms[self.player_position].directions.items():
-                if self.rooms[dir_room].visited and room == dir_room.lower():
+                if dir_room in self.rooms and self.rooms[dir_room].visited and room == dir_room.lower():
                     if not visible:
                         return [{"text": f"La {dir_room} a {dir} è serrata, devi trovare un qualche modo per aprirla"}]
                     

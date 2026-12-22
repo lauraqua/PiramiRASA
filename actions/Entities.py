@@ -25,12 +25,15 @@ class Entity:
     def describe(self, gs: GameState) -> list[dict[str, str]]: return [{"": ""}]
 
     def add_to_inventory(self, gs: GameState):
-        if not self.pickable:
-            return [{"text": f"Non puoi prendere {self.name}"}]
-
         if self.position == EntityEnum.inventario:
             return [{"text": f"Hai già {self.name} nell'inventario."}]
         
+        if self.position != gs.player_position:
+            return [{"text": f" Non vedo {self.name}."}]
+        
+        if not self.pickable:
+            return [{"text": f"Non puoi prendere {self.name}"}]
+
         if self.price > 0 and self.position == RoomEnum.stanza_del_mercante:
             if gs.coins < self.price:
                 return [{"text": f"Non hai abbastanza monete per comprare {self.name} (costa {self.price}, ne hai {gs.coins})."}]
@@ -354,9 +357,11 @@ class Papiro1(Entity):
         return [{"text": "Un papiro arrotolato"}]
     
     def interact(self, gs: GameState, entity: str|None) -> str:
-        if EntityEnum.papiro_1 in EntityEnum.inventario:
-            del gs.entities[EntityEnum.papiro_1]
-            return [{"text": "Spesso ripeto sottovoce\n che si deve vivere di ricordi solo\n quando mi sono rimasti pochi giorni.\nQuello che è passato\nè come se non ci fosse mai stato.\nIl passato è un laccio che\nstringe la gola alla mia mente\ne toglie energie per affrontare il mio presente.\nIl passato è solo fumo\ndi chi non ha vissuto.\nQuello che ho già visto\nnon conta più niente.\nIl passato ed il futuro\nnon sono realtà ma solo effimere illusioni.\nDevo liberarmi del tempo\ne vivere il presente giacché non esiste altro tempo\nche questo meraviglioso istante"}]
+        if self.position != EntityEnum.inventario:
+            return [{"text": f"Quale {self.name}?"}]
+
+        del gs.entities[EntityEnum.papiro_1]
+        return [{"text": "Spesso ripeto sottovoce\n che si deve vivere di ricordi solo\n quando mi sono rimasti pochi giorni.\nQuello che è passato\nè come se non ci fosse mai stato.\nIl passato è un laccio che\nstringe la gola alla mia mente\ne toglie energie per affrontare il mio presente.\nIl passato è solo fumo\ndi chi non ha vissuto.\nQuello che ho già visto\nnon conta più niente.\nIl passato ed il futuro\nnon sono realtà ma solo effimere illusioni.\nDevo liberarmi del tempo\ne vivere il presente giacché non esiste altro tempo\nche questo meraviglioso istante"}]
 
 
 @dataclass
@@ -371,9 +376,11 @@ class Papiro2(Entity):
         return [{"text": "Un papiro arrotolato"}]
     
     def interact(self, gs: GameState, entity: str|None) -> str:
-        if EntityEnum.papiro_2 in EntityEnum.inventario:
-            del gs.entities[EntityEnum.papiro_2]
-            return [{"text": "Tre: Numero formato da tre unità, il terzo della serie naturale dei numeri, successivo al due (in cifre arabe 3, nella numerazione romana III). Il tre è uno dei più importanti e diffusi numeri sacri, che nelle religioni politeistiche spesso porta alla formazione di triadi divine. Sull'origine di tale carattere sono state formulate varie ipotesi, ma nessuna appare di validità universale."}]
+        if self.position != EntityEnum.inventario:
+            return [{"text": f"Quale {self.name}?"}]
+
+        del gs.entities[EntityEnum.papiro_2]
+        return [{"text": "Tre: Numero formato da tre unità, il terzo della serie naturale dei numeri, successivo al due (in cifre arabe 3, nella numerazione romana III). Il tre è uno dei più importanti e diffusi numeri sacri, che nelle religioni politeistiche spesso porta alla formazione di triadi divine. Sull'origine di tale carattere sono state formulate varie ipotesi, ma nessuna appare di validità universale."}]
 
 
 @dataclass
@@ -446,10 +453,11 @@ class Vaso2(Entity):
         # da aggiungere stato di ubriachezza
         if not self.interacted:
             self.interacted = True
-            return [{"text": "Che strano questa roba ha proprio il sapore di tequila, bevi l'intero vaso in un sorso solo e che sorpresa sei ubriaco!"}]
+            gs.coins += 1
+            return [{"text": "Che strano questa roba ha proprio il sapore di tequila, bevi l'intero vaso in un sorso solo e che sorpresa sei ubriaco!"}, {"text": "Sul fondo c'era una moneta, la metti in saccoccia."}]
         else:
             return [{"text": "Il vaso vuoto è ancorato a terra, che vuoi farci?"}]
-        
+
 
 @dataclass
 class Vaso3(Entity):
@@ -469,6 +477,7 @@ class Vaso3(Entity):
         # da aggiungere slot inventario
         if not self.interacted:
             self.interacted = True
+            gs.max_inventory_weight += 1
             return [{"text": "Che schifo il sapore di spinaci! Però ora ti senti un po' più forte. E' stato aggiunto +1 kg di spazio nell'inventario."}]
         else:
             return [{"text": "Il vaso vuoto è ancorato a terra, che vuoi farci?"}]
@@ -520,32 +529,45 @@ class Vaso5(Entity):
 @dataclass
 class PezzoAffresco(Entity):
     name: ClassVar[str] = EntityEnum.pezzo_affresco
-    pickable: bool = False  # bisogna prima utilizzare la scala
+    pickable: bool = True
     position: str = RoomEnum.biblioteca
     weight: int = 1
+    picked: bool = False
 
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Sembra parte di un quadro, come se fosse stato tolto dal suo posto originale."}]
     
     def interact(self, gs: GameState, entity: str|None) -> str:
-        if EntityEnum.pezzo_affresco in EntityEnum.inventario and gs.player_position == RoomEnum.stanza_dei_gatti:
-            gs.rooms[RoomEnum.stanza_dei_gatti].directions["nord"][1] = True
-            return  [{"text": "Il pezzo entra precisamente nel buco presente nel muro, si è aperta una porta nel muro a nord."}]
+        if self.position != EntityEnum.inventario:
+            return [{"text": f"Quale {self.name}?"}]
+
+        if gs.player_position != RoomEnum.stanza_dei_gatti:
+            return self.describe(gs)
+        
+        gs.rooms[RoomEnum.stanza_dei_gatti].directions["nord"][1] = True
+        return  [{"text": "Il pezzo entra precisamente nel buco presente nel muro, si è aperta una porta nel muro a nord."}]
 
     def add_to_inventory(self, gs: GameState):
-        if not self.pickable and gs.entities[EntityEnum.scala].position != RoomEnum.biblioteca:
-            return [{"text": f"Non puoi prendere {self.name}"}]
-
         if self.position == EntityEnum.inventario:
             return [{"text": f"Hai già {self.name} nell'inventario."}]
         
+        if gs.player_position != self.position:
+            return [{"text": f" Non vedo {self.name}."}]
+
+        # Bisogna controllare se c'è la scala solo la prima volta che viene preso, altrimenti
+        # viene lasciato per terra e si può prendere senza scala 
+        if not self.picked and (EntityEnum.scala not in gs.entities or gs.entities[EntityEnum.scala].position != RoomEnum.biblioteca):
+            return [{"text": f"Non arrivi al {self.name}, è troppo in alto."}]
+
         if gs.get_remaining_inventory_weight() - self.weight < 0:
-            response = f"Non hai spazio nel tuo inventario, vieni a riprendertelo quando lo avrai liberato."
-        else:
-            self.position = EntityEnum.inventario
-            response = f"Hai raccolto {self.name}, ora è nel tuo inventario."
+            return [{"text": f"Non hai spazio nel tuo inventario, vieni a riprendertelo quando lo avrai liberato."}]
+
+        self.position = EntityEnum.inventario
+        if not self.picked: 
+            self.picked = True
+            return [{"text": f"Sali sulla scala e raccogli {self.name}, ora è nel tuo inventario."}]
         
-        return [{"text": response}]
+        return [{"text": f"Hai raccolto {self.name}, ora è nel tuo inventario."}]
     
 # Stanza 4
 @dataclass
@@ -599,25 +621,34 @@ class Dadi(Entity):
         gs.coins -= 1
         winnerName: str = ""
 
-        opponentDice1: int = random.randrange(8)
-        opponentDice2: int = random.randrange(8)
-            
-        playerDice1: int = random.randrange(8)
-        playerDice2: int = random.randrange(8)
-        return_lst = [{"text":f"Hai tirato {playerDice1} e {playerDice2}"}, {"text": f"Capitan Uncino ha tirato {opponentDice1} e {opponentDice2}"}]
+        return_lst = [{"text": "Vince chi fa per primo 7."}]
 
-        #pareggio
-        if playerDice1 + playerDice2 == 7 and opponentDice1 + opponentDice2 == 7:
-            return return_lst + [{"text": "Sgambato: Pareggio! Nessuno vince."}] + self.interact(self, gs)
-        #vince il player
-        elif (playerDice1 + playerDice2 == 7):
-            gs.coins += 2
-            winnerName = "lo Straniero"                  
-        #vince l'avversario
-        elif (opponentDice1 + opponentDice2 == 7):
-            winnerName = "Capitan Uncino"
-        else:
-            return return_lst + [{"text": "Nessuno ha fatto 7! Ritirate."}] + self.interact(self, gs)
+        while True:
+            opponentDice1: int = random.randrange(1, 7)
+            opponentDice2: int = random.randrange(1, 7)
+                
+            playerDice1: int = random.randrange(1, 7)
+            playerDice2: int = random.randrange(1, 7)
+            return_lst += [{"text":f"Hai tirato {playerDice1} e {playerDice2}"}, {"text": f"Capitan Uncino ha tirato {opponentDice1} e {opponentDice2}"}]
+
+            #pareggio
+            if playerDice1 + playerDice2 == 7 and opponentDice1 + opponentDice2 == 7:
+                return_lst += [{"text": "Sgambato: Pareggio! Nessuno vince."}]
+                continue
+
+            #vince il player
+            if (playerDice1 + playerDice2 == 7):
+                gs.coins += 2
+                winnerName = "lo Straniero"
+                break
+
+            #vince l'avversario
+            if (opponentDice1 + opponentDice2 == 7):
+                winnerName = "Capitan Uncino"
+                break
+            
+            return_lst += [{"text": "Nessuno ha fatto 7! Ritirate."}]
+            continue
             
         return return_lst + [{"text": f"Sgambato: Il vincitore è {winnerName}"}]
 
@@ -699,7 +730,17 @@ class Gatto(Entity):
         return [{"text": "Ti avvicini a uno tra le decine di gatti presenti nella stanza, lo guardi negli occhi e lui guarda te. E' un normale gatto."}]
     
     def interact(self, gs: GameState, entity: str|None) -> str:
-        return [{"text": "Accarezzi il gatto e ti fa le fusa"}]
+        response = [{"text": "Accarezzi il gatto e ti fa le fusa."}]
+
+        if not self.interacted:
+            self.interacted = True
+            gs.coins += 1
+            if random.randrange(2):
+                response.append({"text": "Il gatto vomita una moneta, la raccogli."})
+            else:
+                response.append({"text": "Dal pelo cade una moneta, la raccogli."})
+
+        return response
 
 
 @dataclass
@@ -709,7 +750,7 @@ class Enigma(Entity):
     position: str = RoomEnum.stanza_dei_gatti
 
     def describe(self, gs: GameState) -> str: 
-        return [{"text": "Sul muro è presente un enigma: 'A + C = D, A x B = C, C - B = B, A x 4 = D ; La prima lettera è il primo numero' Cavolo sembrano proprio dei geroglifici!"}]
+        return [{"text": "Sul muro è presente un enigma: 'A + C = D, A x B = C, C - B = B, A x 4 = D ; La prima lettera è il primo numero. Cavolo parlano ostrogoto!"}]
 
 
 # Stanza 8
@@ -754,4 +795,4 @@ class PortaDorata(Entity):
     position: str = RoomEnum.stanza_del_sarcofago
 
     def describe(self, gs: GameState) -> str: 
-        return [{"text": "Enorme portone dorato, con ogni tipo di pietra preziosa incastonata e un meccanismo che lo tiene chiuso. Ispezionandolo meglio, vedi che c'è un buco per inserire una combinazione di 4 numeri, quale sarà mai..."}]
+        return [{"text": "Enorme portone dorato, con ogni tipo di pietra preziosa incastonata e un meccanismo che lo tiene chiuso. Ispezionandolo meglio, vedi che c'è un buco per inserire una combinazione di 4 numeri, quale sarà mai..."}] 

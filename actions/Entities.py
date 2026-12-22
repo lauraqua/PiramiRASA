@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar, TYPE_CHECKING
-from .strings import EntityEnum, RoomEnum
+from .strings import EntityEnum, RoomEnum, EnumMsg
 import random
 if TYPE_CHECKING:
     from .GameState import GameState
@@ -68,7 +68,11 @@ class Entity:
         self.position = new_position
         return [{"text": f"Hai lasciato {self.name} nella {new_position}."}]
 
-    def interact(self, gs: GameState, entity: str|None) -> str|None: return None
+    def interact(self, gs: GameState, entity: str|None) -> str|None: 
+        if not entity:
+            return self.describe(gs)
+        
+        return [{"text": EnumMsg.interazione_mancante.format(self.name, entity)}]
 
 # Stanza 0
 @dataclass
@@ -750,5 +754,4 @@ class PortaDorata(Entity):
     position: str = RoomEnum.stanza_del_sarcofago
 
     def describe(self, gs: GameState) -> str: 
-        return [{"text": "enorme portone dorato, con ogni tipo di pietra preziosa incastonata e un meccanismo che lo tiene chiuso. Ispezionandolo meglio, vedi che c’è un buco per inserire una combinazione di 4 numeri, quale sarà mai..."}]
-
+        return [{"text": "Enorme portone dorato, con ogni tipo di pietra preziosa incastonata e un meccanismo che lo tiene chiuso. Ispezionandolo meglio, vedi che c'è un buco per inserire una combinazione di 4 numeri, quale sarà mai..."}]

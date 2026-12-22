@@ -269,7 +269,7 @@ class StanzaDiReclusione(Room):
             
             gs.entities[EntityEnum.scritta_muro] = ScrittaMuro()
 
-            return [{"text": "Sei entrato in una stanza quadrata e senti subito un mormorio proveniente da un angolo della camera. Ti avvicini e vedi che c'è una mummia accovacciata che guarda tutto intorno alla stanza; seguendo il suo sguardo noti che in tutti i muri e nel soffitto ci sono scritti dei “7”. Avendo ormai capito che la mummia matta continuerà a ripetere solamente “Sette…sette…sette…” e ignorare la tua presenza, decidi che forse la cosa migliore da fare in questa stanza è uscire."}] + super().describe(gs)
+            return [{"text": "Sei entrato in una stanza quadrata e senti subito un mormorio proveniente da un angolo della camera. Ti avvicini e vedi che c'è una mummia accovacciata che guarda tutto intorno alla stanza; seguendo il suo sguardo noti che in tutti i muri e nel soffitto ci sono scritti dei “0”. Avendo ormai capito che la mummia matta continuerà a ripetere solamente “Zero…zero…zero…” e ignorare la tua presenza, decidi che forse la cosa migliore da fare in questa stanza è uscire."}] + super().describe(gs)
         
         return [{"text": "Una stanza quandrata con molti sette dipinti sul muro e una mummia in un angolo"}] + super().describe(gs)
 

@@ -67,3 +67,4 @@ class EnumMsg(str, Enum):
     gioco_salvato = "Gioco salvato con successo nello slot {}!"
     gioco_caricato = "Slot {} caricato con successo!"
     gioco_azzerato = "Gioco azzerato con successo!"
+    interazione_mancante = 'Non esiste un\'interazione tra "{}" e "{}".'

@@ -142,18 +142,22 @@ class GameState:
 
     def interact(self, obj1: str = "", obj2: str = ""):
         if obj1 not in self.entities or self.entities[obj1].position not in [self.player_position, EntityEnum.inventario]:
-            return [{"text": EnumMsg.errore_interagisci}]
-
-        response = self.entities[obj1].interact(self, obj2)
-        if response: return response
-
-        if obj2 not in self.entities or self.entities[obj1].position not in [self.player_position, EntityEnum.inventario]:
-            return [{"text": EnumMsg.errore_interagisci}]
+            obj1 = None
         
-        response = self.entities[obj2].interact(self, obj1)
-        if response: return response
+        if obj2 not in self.entities or self.entities[obj2].position not in [self.player_position, EntityEnum.inventario]:
+            obj2 = None
 
-        return [{"text": f"'{obj1}' e '{obj2}' non possono essere combinati assieme."}]
+        if not obj1 and not obj2:
+            return [{"text": EnumMsg.errore_interagisci}]
+
+        if obj1:
+            response = self.entities[obj1].interact(self, obj2)
+            if response != [{"text": EnumMsg.interazione_mancante.format(obj1, obj2)}]: return response
+        if obj2:
+            response = self.entities[obj2].interact(self, obj1)
+            if response != [{"text": EnumMsg.interazione_mancante.format(obj2, obj1)}]: return response
+
+        return [{"text": EnumMsg.interazione_mancante.format(obj1, obj2)}]
 
     def move(self, direction: str = "", room: str = ""):
         if not direction and not room:

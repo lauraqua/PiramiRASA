@@ -303,7 +303,7 @@ class Mercante(Entity):
         elif EntityEnum.rubino in gs.inventory:
             gs.coins += 5
             del gs.entities[EntityEnum.rubino]
-            return  [{"text": "Mio dio! Non credo al mio occhio! Il mio rubino! Ti ringrazio infinitamente. Ecco, per ringraziarti, 5 monete, te le sei proprio meritate!"}]
+            return  [{"text": "Mio Dio! Non credo al mio occhio! Il mio rubino! Ti ringrazio infinitamente. Ecco, per ringraziarti, 5 monete, te le sei proprio meritate!"}]
         elif not gs.coins:
             return [{"text": "Straniero, vedo che non hai monete con te, sei per caso venuto per rubare qualcosa? Se è così te la dovrai vedere con me!"}]
         else:
@@ -314,18 +314,11 @@ class Mercante(Entity):
             else:
                 msg = f"Ehi vedo che hai *ben* {gs.coins} monete"
             msg += ", sei venuto per comprare qualcosa? Ecco ecco, qui al tavolo c'è tutto ciò di cui potresti aver bisogno"
-            shop_items = [
-                (EntityEnum.scala, f"Scala ({gs.entities[EntityEnum.scala].price} monete)"),
-                (EntityEnum.papiro_1, f"Papiro 1 ({gs.entities[EntityEnum.scala].price} monete)"),
-                (EntityEnum.papiro_2, f"Papiro 2 ({gs.entities[EntityEnum.scala].price} monete)"),
-                (EntityEnum.stivaletti, f"Stivaletti ({gs.entities[EntityEnum.scala].price} monete)"),
-                (EntityEnum.chiave_bagno, f"Chiave bagno ({gs.entities[EntityEnum.scala].price} monete)"),
-            ]
 
             items = []
-            for item_enum, label in shop_items:
-                if item_enum in gs.entities and gs.entities[item_enum].position == RoomEnum.stanza_del_mercante:
-                    items += [{"text": label}]
+            for item in [EntityEnum.scala, EntityEnum.papiro_1, EntityEnum.papiro_2, EntityEnum.stivaletti, EntityEnum.chiave_arrugginita]:
+                if item in gs.entities and gs.entities[item].position == RoomEnum.stanza_del_mercante:
+                    items += [{"text": f"{item.title()} ({gs.entities[item].price} monete)"}]
 
             if not items:
                 return [{"text": msg, "parse_mode": "Markdown"}] + [{"text": "Hai già comprato tutto quello che avevo sul tavolo!"}]
@@ -336,7 +329,7 @@ class Mercante(Entity):
 @dataclass
 class Scala(Entity):
     name: ClassVar[str] = EntityEnum.scala
-    pickable: bool = True # bisogna prima comprarla
+    pickable: bool = True
     position: str = RoomEnum.stanza_del_mercante
     price: int = 3
     weight: int = 3
@@ -348,7 +341,7 @@ class Scala(Entity):
 @dataclass
 class Papiro1(Entity):
     name: ClassVar[str] = EntityEnum.papiro_1
-    pickable: bool = True # bisogna prima comprarlo
+    pickable: bool = True
     position: str = RoomEnum.stanza_del_mercante
     price: int = 1
     weight: int = 1
@@ -367,7 +360,7 @@ class Papiro1(Entity):
 @dataclass
 class Papiro2(Entity):
     name: ClassVar[str] = EntityEnum.papiro_2
-    pickable: bool = True  # bisogna prima comprarlo
+    pickable: bool = True
     position: str = RoomEnum.stanza_del_mercante
     price: int = 1
     weight: int = 1
@@ -386,7 +379,7 @@ class Papiro2(Entity):
 @dataclass
 class Stivaletti(Entity):
     name: ClassVar[str] = EntityEnum.stivaletti
-    pickable: bool = True  # bisogna prima comprarlo
+    pickable: bool = True
     position: str = RoomEnum.stanza_del_mercante
     price: int = 3
 
@@ -399,19 +392,16 @@ class Stivaletti(Entity):
 
 
 @dataclass
-class ChiaveBagno(Entity):
-    name: ClassVar[str] = EntityEnum.chiave_bagno
-    pickable: bool = True  # bisogna prima comprarla
+class ChiaveArrugginita(Entity):
+    name: ClassVar[str] = EntityEnum.chiave_arrugginita
+    pickable: bool = True
     position: str = RoomEnum.stanza_del_mercante
     price: int = 1
     weight: int = 1
 
     def describe(self, gs: GameState) -> str: 
-        return [{"text": "La chiave del bagno"}]
+        return [{"text": "Una chiave arrugginita."}]
     
-    def interact(self, gs: GameState, entity: str|None) -> str:
-          return [{"text": ""}]
-         
          
 # Stanza 3
 @dataclass
@@ -663,19 +653,19 @@ class Pulsante(Entity):
         return [{"text": 'Un pulsante rosso.'}]
 
     def interact(self, gs: GameState, entity: str|None) -> str:
-        if gs.rooms[RoomEnum.stanza_rotonda].directions["nord"] == "":
+        if gs.rooms[RoomEnum.stanza_rotonda].directions["nord"] == ["", False]:
             gs.rooms[RoomEnum.stanza_rotonda].directions = {
-                "nord": (RoomEnum.stanza_del_sarcofago, True),
-                "est": ("", False),
-                "sud": (RoomEnum.stanza_leve, True),
-                "ovest": ("", False)
+                "nord": [RoomEnum.stanza_del_sarcofago, True],
+                "est": ["", False],
+                "sud": [RoomEnum.stanza_leve, True],
+                "ovest": ["", False]
             }
         else:
             gs.rooms[RoomEnum.stanza_rotonda].directions = {
-                "nord": ("", False),
-                "est": (RoomEnum.sala_da_bagno, True),
-                "sud": ("", False),
-                "ovest": (RoomEnum.stanza_dei_gatti, True)
+                "nord": ["", False],
+                "est": [RoomEnum.sala_da_bagno, True],
+                "sud": ["", False],
+                "ovest": [RoomEnum.stanza_dei_gatti, True]
             }
 
         return [{"text": "La stanza improvvisamente inizia a muoversi producendo un rumore fortissimo, o forse sei tu a muoverti e a girare su te stesso, che cosa hai bevuto? Dopo pochi secondi tutto si ferma, sei estremamente disorientato."}]
@@ -705,18 +695,33 @@ class PortaBagno(Entity):
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Una lurida porta chiusa, sicuro di volerla aprire?"}]
     
+    def apri_porta(self, gs: GameState):
+        if self.open:
+            return [{"text": f"La {self.name} è stata già aperta!"}]
+        
+        return [{"text": "Provi a spingerla, ma non si muove di un millimetro."}]
+    
     def apri_porta_chiave(self, gs: GameState):
         if self.open:
             return [{"text": f"La {self.name} è stata già aperta!"}]
         
-        if gs.entities[EntityEnum.chiave].position != EntityEnum.inventario:
-            return [{"text": f"Quale {EntityEnum.chiave}?"}]
+        if gs.entities[EntityEnum.chiave_arrugginita].position != EntityEnum.inventario:
+            return [{"text": f"Quale {EntityEnum.chiave_arrugginita}?"}]
 
         self.open = True
         gs.entities[EntityEnum.rubino] = Rubino()
-        del gs.entities[EntityEnum.chiave]
+        del gs.entities[EntityEnum.chiave_arrugginita]
 
-        return [{"text": "Temerario devo dire. Apri la porta del bagno con la relativa chiave,  spalanchi la porta e ti arriva una vampata di un odore terribile, sopravvissuto a questo probabilmente sarai immortale. Apri la porta e vedi lerciume ovunque, ma sul pavimento qualcosa sembra brillare… ma che ci fa un rubino qui dentro?"}]
+        return [{"text": "Temerario devo dire. Apri la porta del bagno con la relativa chiave, spalanchi la porta e ti arriva una vampata di un odore terribile, sopravvissuto a questo probabilmente sarai immortale. Apri la porta e vedi lerciume ovunque, ma sul pavimento qualcosa sembra brillare… ma che ci fa un rubino qui dentro?"}]
+    
+    def interact(self, gs: GameState, entity: str|None) -> str:
+        if not entity:
+            return self.apri_porta(gs)
+
+        if entity == EntityEnum.chiave_arrugginita:
+            return self.apri_porta_chiave(gs)
+
+        return None
         
         
 # Stanza 7

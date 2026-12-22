@@ -143,7 +143,7 @@ class GameState:
     def interact(self, obj1: str = "", obj2: str = ""):
         if obj1 not in self.entities or self.entities[obj1].position not in [self.player_position, EntityEnum.inventario]:
             obj1 = None
-        
+
         if obj2 not in self.entities or self.entities[obj2].position not in [self.player_position, EntityEnum.inventario]:
             obj2 = None
 

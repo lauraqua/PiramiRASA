@@ -14,10 +14,10 @@ class Room:
     name: ClassVar[str] = ""
     visited: bool = False
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": ("", False),
-        "est": ("", False),
-        "sud": ("", False),
-        "ovest": ("", False)
+        "nord": ["", False],
+        "est": ["", False],
+        "sud": ["", False],
+        "ovest": ["", False]
     })
 
     def floor_items(self, gs: GameState) -> str:
@@ -62,10 +62,10 @@ class Room:
 class StanzaVuota(Room):
     name: ClassVar[str] = RoomEnum.stanza_vuota
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": (RoomEnum.stanza_leve, False),
-        "est": ("", False),
-        "sud": ("", False),
-        "ovest": ("", False)
+        "nord": [RoomEnum.stanza_leve, False],
+        "est": ["", False],
+        "sud": ["", False],
+        "ovest": ["", False]
     })
 
     def describe(self, gs: GameState) -> str:
@@ -86,18 +86,18 @@ class StanzaVuota(Room):
 class StanzaLeve(Room):
     name: ClassVar[str] = RoomEnum.stanza_leve
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": (RoomEnum.stanza_rotonda, False),
-        "est": (RoomEnum.biblioteca, False),
-        "sud": (RoomEnum.stanza_vuota, True),
-        "ovest": (RoomEnum.stanza_del_mercante, False)
+        "nord": [RoomEnum.stanza_rotonda, False],
+        "est": [RoomEnum.biblioteca, False],
+        "sud": [RoomEnum.stanza_vuota, True],
+        "ovest": [RoomEnum.stanza_del_mercante, False]
     })
 
     def describe(self, gs: GameState) -> str:
         gs.rooms[RoomEnum.stanza_rotonda].directions = {
-            "nord": (RoomEnum.stanza_del_sarcofago, True),
-            "est": ("", False),
-            "sud": (RoomEnum.stanza_leve, True),
-            "ovest": ("", False)
+            "nord": [RoomEnum.stanza_del_sarcofago, True],
+            "est": ["", False],
+            "sud": [RoomEnum.stanza_leve, True],
+            "ovest": ["", False]
         }
 
         if not self.visited:
@@ -116,10 +116,10 @@ class StanzaLeve(Room):
 class StanzaDelMercante(Room):
     name: ClassVar[str] = RoomEnum.stanza_del_mercante
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": ("", False),
-        "est": (RoomEnum.stanza_leve, True),
-        "sud": ("", False),
-        "ovest": ("", False)
+        "nord": ["", False],
+        "est": [RoomEnum.stanza_leve, True],
+        "sud": ["", False],
+        "ovest": ["", False]
     })
 
     def describe(self, gs: GameState) -> str:
@@ -131,6 +131,7 @@ class StanzaDelMercante(Room):
             gs.entities[EntityEnum.papiro_1] = Papiro1()
             gs.entities[EntityEnum.papiro_2] = Papiro2()
             gs.entities[EntityEnum.stivaletti] = Stivaletti()
+            gs.entities[EntityEnum.chiave_arrugginita] = ChiaveArrugginita()
 
             return [{"text": "Vedi una mummia che ti fissa dritto negli occhi… cioè fissa è un parolone, ha solo un occhio che tra l'altro è un rubino. Ma tralasciando i dettagli, lui è un mercante e davanti a sé ha un tavolo con vari oggetti appoggiati e davanti a loro dei prezzi."}, {"photo": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/mummia.jpeg"}] + super().describe(gs)
         
@@ -141,10 +142,10 @@ class StanzaDelMercante(Room):
 class Biblioteca(Room):
     name: ClassVar[str] = RoomEnum.biblioteca
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": (RoomEnum.stanza_dei_giochi, True),
-        "est": ("", False),
-        "sud": ("", False),
-        "ovest": (RoomEnum.stanza_leve, True)
+        "nord": [RoomEnum.stanza_dei_giochi, True],
+        "est": ["", False],
+        "sud": ["", False],
+        "ovest": [RoomEnum.stanza_leve, True]
     })
 
     def describe(self, gs: GameState) -> str:
@@ -167,10 +168,10 @@ class Biblioteca(Room):
 class StanzaDeiGiochi(Room):
     name: ClassVar[str] = RoomEnum.stanza_dei_giochi
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": ("", False),
-        "est": ("", False),
-        "sud": (RoomEnum.biblioteca, True),
-        "ovest": ("", False)
+        "nord": ["", False],
+        "est": ["", False],
+        "sud": [RoomEnum.biblioteca, True],
+        "ovest": ["", False]
     })
 
     def describe(self, gs: GameState) -> str:
@@ -182,7 +183,7 @@ class StanzaDeiGiochi(Room):
             gs.entities[EntityEnum.sgambato] = Sgambato()
             gs.entities[EntityEnum.dadi] = Dadi()
             
-            return [{"text": "Ti trovi davanti una stanza che fa invidia ai migliori casinò come Monte Carlo e Las Vegas, forse è la prima stanza adeguatamente pulita che vedi da quando sei nella piramide. All’interno trovi 3 mummie, Capitan uncino, Gamba di legno e Sgambato, che giocano a dadi con a fianco a loro un posto libero, sembra proprio stessero aspettando te!"}, {"photo": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/stanza_dei_giochi.jpeg"}] + super().describe(gs)
+            return [{"text": "Ti trovi davanti una stanza che fa invidia ai migliori casinò come Monte Carlo e Las Vegas, forse è la prima stanza adeguatamente pulita che vedi da quando sei nella piramide. All'interno trovi 3 mummie, Capitan uncino, Gamba di legno e Sgambato, che giocano a dadi con a fianco a loro un posto libero, sembra proprio stessero aspettando te!"}, {"photo": "https://raw.githubusercontent.com/lauraqua/PiramiRASA/main/media/image/stanza_dei_giochi.jpeg"}] + super().describe(gs)
         
         return [{"text": "Una stanza con un tavolo da poker in cui hai la possibilità di giocare a dadi con alcune mummie"}] + super().describe(gs)
 
@@ -190,9 +191,9 @@ class StanzaDeiGiochi(Room):
 class StanzaRotonda(Room):
     name: ClassVar[str] = RoomEnum.stanza_rotonda
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": (RoomEnum.stanza_del_sarcofago, True),
+        "nord": [RoomEnum.stanza_del_sarcofago, True],
         "est": "",
-        "sud": (RoomEnum.stanza_leve, True),
+        "sud": [RoomEnum.stanza_leve, True],
         "ovest": ""
     })
 
@@ -211,10 +212,10 @@ class StanzaRotonda(Room):
 class SalaDaBagno(Room):
     name: ClassVar[str] = RoomEnum.sala_da_bagno
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": ("", False),
-        "est": ("", False),
-        "sud": ("", False),
-        "ovest": (RoomEnum.stanza_rotonda, True)
+        "nord": ["", False],
+        "est": ["", False],
+        "sud": ["", False],
+        "ovest": [RoomEnum.stanza_rotonda, True]
     })
 
     def describe(self, gs: GameState) -> str:
@@ -235,10 +236,10 @@ class SalaDaBagno(Room):
 class StanzaDeiGatti(Room):
     name: ClassVar[str] = RoomEnum.stanza_dei_gatti
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": (RoomEnum.stanza_di_reclusione, False),
-        "est": (RoomEnum.stanza_rotonda, True),
-        "sud": (RoomEnum.stanza_leve, True),
-        "ovest": ("", False)
+        "nord": [RoomEnum.stanza_di_reclusione, False],
+        "est": [RoomEnum.stanza_rotonda, True],
+        "sud": [RoomEnum.stanza_leve, True],
+        "ovest": ["", False]
     })
 
     def describe(self, gs: GameState) -> str:
@@ -257,10 +258,10 @@ class StanzaDeiGatti(Room):
 class StanzaDiReclusione(Room):
     name: ClassVar[str] = RoomEnum.stanza_di_reclusione
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": ("", False),
-        "est": ("", False),
-        "sud": (RoomEnum.stanza_dei_gatti, False),
-        "ovest": ("", False)
+        "nord": ["", False],
+        "est": ["", False],
+        "sud": [RoomEnum.stanza_dei_gatti, False],
+        "ovest": ["", False]
     })
 
     def describe(self, gs: GameState) -> str:
@@ -278,10 +279,10 @@ class StanzaDiReclusione(Room):
 class StanzaDelSarcofago(Room):
     name: ClassVar[str] = RoomEnum.stanza_del_sarcofago
     directions: Dict[str, str] = field(default_factory=lambda: {
-        "nord": ("", False),
-        "est": ("", False),
-        "sud": (RoomEnum.stanza_rotonda, True),
-        "ovest": ("", False)
+        "nord": ["", False],
+        "est": ["", False],
+        "sud": [RoomEnum.stanza_rotonda, True],
+        "ovest": ["", False]
     })
 
     def describe(self, gs: GameState) -> str:

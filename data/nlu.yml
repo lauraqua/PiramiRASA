@@ -179,6 +179,8 @@ nlu:
     - trangugia il [vaso 4](oggetto)
     - slurpa il [vaso 5](oggetto)
     - apri la [porta bagno](oggetto)
+    - apri la [porta bagno](oggetto) con la [chiave arrugginita](oggetto)
+    - inserisci la [chiave arrugginita](oggetto) nella [porta bagno](oggetto)
     - sfonda la [porta bagno](oggetto)
     - sblocca la [porta dorata](oggetto)
     - forza la [porta dorata](oggetto)

@@ -226,10 +226,9 @@ class SalaDaBagno(Room):
 
             return [{"text": "Senti un cattivissimo odore di acqua stagnante. Noti che c'è una porta chiusa e dei meccanismi che sembrano portare acqua in delle ciotole."}] + super().describe(gs)
         
-        #stato_porta = "{stato_rubino}" if gs.entities[StrEnum.porta_bagno].open else "una porta chiusa blocca il passaggio"
-        #stato_rubino =  ", a terra vedi un rubino incastrato" if gs.entites[StrEnum.rubino].position == RoomStrings.stanza_dei_giochi
-        return [{"text": "Un bagno maleodorante"}] + super().describe(gs)
-        # ,{stato_porta}
+        stato_rubino =  "a terra vedi un rubino incastrato" if EntityEnum.rubino in gs.entities and gs.entities[EntityEnum.rubino].position == RoomEnum.sala_da_bagno else "il pavimento sembra crollato"
+        stato_porta = f"{stato_rubino}" if gs.entities[EntityEnum.porta_bagno].open else "una porta chiusa blocca il passaggio"
+        return [{"text": f"Un bagno maleodorante, {stato_porta}"}] + super().describe(gs)
         
 
 @dataclass
@@ -260,7 +259,7 @@ class StanzaDiReclusione(Room):
     directions: Dict[str, str] = field(default_factory=lambda: {
         "nord": ["", False],
         "est": ["", False],
-        "sud": [RoomEnum.stanza_dei_gatti, False],
+        "sud": [RoomEnum.stanza_dei_gatti, True],
         "ovest": ["", False]
     })
 
@@ -272,7 +271,7 @@ class StanzaDiReclusione(Room):
 
             return [{"text": "Sei entrato in una stanza quadrata e senti subito un mormorio proveniente da un angolo della camera. Ti avvicini e vedi che c'è una mummia accovacciata che guarda tutto intorno alla stanza; seguendo il suo sguardo noti che in tutti i muri e nel soffitto ci sono scritti dei “0”. Avendo ormai capito che la mummia matta continuerà a ripetere solamente “Zero…zero…zero…” e ignorare la tua presenza, decidi che forse la cosa migliore da fare in questa stanza è uscire."}] + super().describe(gs)
         
-        return [{"text": "Una stanza quandrata con molti sette dipinti sul muro e una mummia in un angolo"}] + super().describe(gs)
+        return [{"text": "Una stanza quandrata con molti zeri dipinti sul muro e una mummia in un angolo"}] + super().describe(gs)
 
 
 @dataclass

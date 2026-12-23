@@ -681,9 +681,12 @@ class Rubino(Entity):
     def describe(self, gs: GameState) -> str: 
         return [{"text": "Un rubino incastonato a terra, come ci sarà finito lì?"}]
     
-    def interact(self, gs: GameState, entity: str|None) -> str:
-        gs.player_position = RoomEnum.stanza_dei_giochi
-        return [{"text": "Il pavimento crolla causando rumore fortissimo, una volta ripreso dalla caduta ti guardi intorno e... sei nella stanza dei giochi con le mummie che ti fissano."}]
+    def add_to_inventory(self, gs: GameState):
+        response = super().add_to_inventory(gs)
+        
+        if self.position == EntityEnum.inventario:
+            gs.player_position = RoomEnum.stanza_dei_giochi
+            return response + [{"text": "Il pavimento crolla causando rumore fortissimo, una volta ripreso dalla caduta ti guardi intorno e... sei nella stanza dei giochi con le mummie che ti fissano."}]
     
 @dataclass
 class PortaBagno(Entity):
